@@ -102,6 +102,52 @@
   .track { position: relative; z-index: -1; }
   .track section { height: 100vh; }
 
+  .stage { transition: opacity 0.4s ease; }
+
+  /* --- Photo gallery, after the curtain sequence --- */
+  .gallery {
+    position: relative;
+    z-index: 20;
+    background: #000000;
+    padding: 16vh 0 22vh;
+  }
+  .gallery-intro {
+    max-width: 640px;
+    margin: 0 auto 12vh;
+    padding: 0 28px;
+    text-align: center;
+  }
+  .gallery-intro .eyebrow { opacity: 0.5; }
+  .gallery-intro .note { margin: 0 auto; max-width: 480px; }
+  .gallery-photo {
+    max-width: 920px;
+    margin: 0 auto 14vh;
+    padding: 0 28px;
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .gallery-photo:last-child { margin-bottom: 0; }
+  .gallery-photo.visible { opacity: 1; transform: translateY(0); }
+  .gallery-photo img {
+    width: 100%;
+    display: block;
+    border-radius: 2px;
+  }
+  .gallery-photo .cap {
+    margin-top: 16px;
+    font-family: "IBM Plex Mono", "Courier New", monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.38;
+  }
+  @media (max-width: 640px) {
+    .gallery { padding: 10vh 0 16vh; }
+    .gallery-intro { margin-bottom: 8vh; }
+    .gallery-photo { margin-bottom: 9vh; }
+  }
+
   @media (max-width: 640px) {
     .info-panel { left: 14px; top: 14px; width: calc(100vw - 28px); max-width: 320px; }
     .info-panel .note { max-width: none; }
@@ -2157,6 +2203,25 @@
     <section></section>
   </div>
 
+  <section class="gallery" id="gallery">
+    <div class="gallery-intro">
+      <div class="eyebrow">Bosnia — August 2026</div>
+      <p class="note">A few frames from the trip.</p>
+    </div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0331.jpg" loading="lazy" alt=""><div class="cap">01</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0338.jpg" loading="lazy" alt=""><div class="cap">02</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0344.jpg" loading="lazy" alt=""><div class="cap">03</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0349.jpg" loading="lazy" alt=""><div class="cap">04</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0365.jpg" loading="lazy" alt=""><div class="cap">05</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0371.jpg" loading="lazy" alt=""><div class="cap">06</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0373.jpg" loading="lazy" alt=""><div class="cap">07</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0374.jpg" loading="lazy" alt=""><div class="cap">08</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0452.jpg" loading="lazy" alt=""><div class="cap">09</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0461.jpg" loading="lazy" alt=""><div class="cap">10</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0471.jpg" loading="lazy" alt=""><div class="cap">11</div></div>
+    <div class="gallery-photo"><img src="bosnia-photos/dscf0507.jpg" loading="lazy" alt=""><div class="cap">12</div></div>
+  </section>
+
   <script>
     const layers = Array.from(document.querySelectorAll('.infoLayer'));
     const infoPanels = Array.from(document.querySelectorAll('.info-panel'));
@@ -2202,6 +2267,9 @@
       });
     }
 
+    const stageEl = document.querySelector('.stage');
+    const galleryFadeZone = 0.6; // fraction of a viewport height used for the fade
+
     function onScroll() {
       const vh = window.innerHeight;
       let raw = window.scrollY / vh;
@@ -2217,6 +2285,14 @@
       const logicalIdx = t < 0.5 ? base : Math.min(n - 1, base + 1);
       setPanels(logicalIdx);
       progressFill.style.width = ((raw + 1) / n * 100) + '%';
+
+      // Fade the fixed map/curtain stage out once the user scrolls past the
+      // end of the curtain sequence and into the photo gallery below.
+      const trackHeight = n * vh;
+      const fadeStart = trackHeight - vh * galleryFadeZone;
+      const fadeProgress = Math.max(0, Math.min(1, (window.scrollY - fadeStart) / (vh * galleryFadeZone)));
+      stageEl.style.opacity = String(1 - fadeProgress);
+      stageEl.style.display = fadeProgress >= 1 ? 'none' : '';
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -2329,6 +2405,24 @@
     })();
 
     onScroll();
+
+    // Fade in each gallery photo as it scrolls into view.
+    (function () {
+      var photos = document.querySelectorAll('.gallery-photo');
+      if (!('IntersectionObserver' in window)) {
+        photos.forEach(function (el) { el.classList.add('visible'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      photos.forEach(function (el) { io.observe(el); });
+    })();
   </script>
 </body>
 </html>
