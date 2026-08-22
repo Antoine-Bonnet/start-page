@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>:)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+  }
+
+  body {
+    position: relative;
+  }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: #ffffff;
+  }
+
+  .bouncer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div id="stage"></div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const EMOJI = ['🇨🇭', '🐄', '🧀', '⛰️', '🚂', '🍫'];
+    const COUNT = 60;
+    const SIZE = 70;
+    const bouncers = [];
+
+    function makeBouncer() {
+      const el = document.createElement('div');
+      el.className = 'bouncer';
+      const size = SIZE;
+      el.textContent = EMOJI[Math.floor(Math.random() * EMOJI.length)];
+      el.style.fontSize = size + 'px';
+      stage.appendChild(el);
+      const obj = {
+        el,
+        x: Math.random() * (window.innerWidth - size),
+        y: Math.random() * (window.innerHeight - size),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 3),
+        vy: (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 3),
+        size
+      };
+      bouncers.push(obj);
+    }
+    for (let i = 0; i < COUNT; i++) makeBouncer();
+
+    function animate() {
+      const w = window.innerWidth, h = window.innerHeight;
+      bouncers.forEach(o => {
+        o.x += o.vx;
+        o.y += o.vy;
+        if (o.x <= 0 || o.x >= w - o.size) { o.vx *= -1; o.x = Math.max(0, Math.min(o.x, w - o.size)); }
+        if (o.y <= 0 || o.y >= h - o.size) { o.vy *= -1; o.y = Math.max(0, Math.min(o.y, h - o.size)); }
+        o.el.style.transform = `translate(${o.x}px, ${o.y}px)`;
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
