@@ -16,6 +16,7 @@
 
   body {
     position: relative;
+    cursor: pointer;
   }
 
   .bg {
@@ -78,6 +79,10 @@
       requestAnimationFrame(animate);
     }
     animate();
+
+    document.body.addEventListener('click', () => {
+      window.location.href = 'bosnia.html';
+    });
   </script>
 </body>
 </html>
