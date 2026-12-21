@@ -4,10 +4,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MindARThree } from 'mindar-image-three';
 
 const $ = (id) => document.getElementById(id);
-const DATA = await (await fetch('data.json?v=4')).json();
+const DATA = await (await fetch('data.json?v=5')).json();
 const JETS = DATA.jets;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DWELL = 1.6;                      // seconds to hold a jet in view before it is selected
+const DWELL = 2.0;                      // seconds to hold a jet in view before it is selected
 
 /* ---------- orientation maths ----------
    Every model is put in a common frame: nose +X, left wing +Y, up +Z.
@@ -93,13 +93,13 @@ function onFound(idx) {
 }
 function onLost(idx) {
   if (S.mode !== 'scan' || S.cand !== idx) return;
-  S.cand = -1; outlines[idx].material.uniforms.p.value = 0;
+  S.cand = -1; outlines[idx].material.uniforms.p.value = 0; $('ring').hidden = true;
   $('chip').hidden = true; $('hintB').textContent = 'Vise un avion de l’affiche';
 }
 
 function setScanning(on) {
   S.mode = on ? 'scan' : S.mode; S.cand = -1;
-  outlines.forEach(o => o.material.uniforms.p.value = 0);
+  outlines.forEach(o => o.material.uniforms.p.value = 0); $('ring').hidden = true;
   $('ar').style.visibility = on ? 'visible' : 'hidden';
   $('scanUI').hidden = !on;
   if (on) { $('chip').hidden = true; $('hintB').textContent = 'Vise un avion de l’affiche'; }
@@ -119,27 +119,55 @@ try { score = JSON.parse(localStorage.getItem('devine-score')) || score; } catch
 const saveScore = () => { try { localStorage.setItem('devine-score', JSON.stringify(score)); } catch (e) { } };
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; }
 
+// after the hold: is this the jet you meant?
 function select(idx) {
-  S.idx = idx; S.mode = 'quiz';
+  S.idx = idx; S.mode = 'confirm';
   setScanning(false);
+  const j = JETS[idx], col = DATA.countries[j.country];
+  $('csil').src = `sil/${j.key}.png`;
+  $('ctag').textContent = `${col.name.toUpperCase()} · N°${(idx % 8) + 1}`; $('ctag').style.background = col.color;
+  $('confirm').hidden = false;
+  $('cyes').onclick = () => { $('confirm').hidden = true; quiz(idx); };
+  $('cno').onclick = () => { $('confirm').hidden = true; S.mode = 'scan'; setScanning(true); };
+  loadModel(j.key).catch(() => { });
+}
+
+// the riddle: six look-alikes, three shots
+function quiz(idx) {
+  S.mode = 'quiz';
   const j = JETS[idx], opts = shuffle([j.quiz.answer, ...j.quiz.decoys]);
-  $('qsil').src = `sil/${j.key}.png`;
-  $('qsil').className = 'qsil';
+  let shots = 3;
+  $('qsil').src = `sil/${j.key}.png`; $('qsil').className = 'qsil';
   $('qopts').innerHTML = opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('');
-  $('qscore').textContent = `SCORE ${score.ok}/${score.n}`;
-  $('quiz').hidden = false;
+  const head = () => $('qhead').innerHTML = `QUEL EST CET AVION ? · ${'<b class="shot">✈</b>'.repeat(shots)}${'<b class="shot used">✈</b>'.repeat(3 - shots)} ${shots} ESSAI${shots > 1 ? 'S' : ''}`;
+  head(); $('qscore').textContent = `SCORE ${score.ok}/${score.n}`;
+  $('reveal').hidden = true; $('quiz').hidden = false;
   $('qopts').querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const good = opts[+b.dataset.i] === j.quiz.answer;
+    if (!good) {
+      shots--; b.classList.add('wrong'); b.disabled = true; head();
+      if (shots > 0) { toast(shots === 2 ? 'Raté ! Encore deux essais.' : 'Raté ! Dernier essai…'); return; }
+    }
     score.n++; if (good) score.ok++; saveScore(); S.good = good;
-    $('qopts').querySelectorAll('.opt').forEach(x => {
-      x.disabled = true;
-      if (opts[+x.dataset.i] === j.quiz.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong');
-    });
+    $('qopts').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (opts[+x.dataset.i] === j.quiz.answer) x.classList.add('right'); });
     $('qscore').textContent = `SCORE ${score.ok}/${score.n}`;
-    toast(good ? 'Bien vu, pilote !' : 'Raté ! La bonne réponse est en vert.');
-    setTimeout(() => startIntro(), good ? 1300 : 2400);
+    setTimeout(() => reveal(j, good, 3 - shots), 900);
   });
-  loadModel(j.key).then(m => prepareViewer(j, m)).catch(() => toast('Modèle indisponible'));
+  loadModel(j.key).then(m => prepareViewer(j, m)).catch(() => { });
+}
+
+function reveal(j, good, misses) {
+  const col = DATA.countries[j.country];
+  $('reveal').innerHTML = `<div class="kicker">${good ? (misses ? `TROUVÉ AU ${misses + 1}<sup>E</sup> ESSAI` : 'DU PREMIER COUP !') : 'TROIS RATÉS… C’ÉTAIT'}</div>
+    <div class="name">${esc(j.name.toUpperCase())}</div><div class="sub">${esc(j.maker)} · ${j.first}</div>
+    <button id="takeoff" class="gbtn">DÉCOLLER !</button>`;
+  $('reveal').hidden = false; $('reveal').style.setProperty('--c', col.color);
+  $('takeoff').onclick = async () => {
+    $('quiz').hidden = true; S.mode = 'game';
+    const { startGame } = await import('./game.js?v=5');
+    startGame({ jet: j, country: col, onEnd: (next) => { if (next === 'card') startIntro(); else { S.mode = 'scan'; setScanning(true); } } })
+      .catch(e => { console.error(e); toast('Le jeu n’a pas pu démarrer'); S.mode = 'scan'; setScanning(true); });
+  };
 }
 
 /* ---------- the 3D viewer (no camera) ---------- */
@@ -204,9 +232,7 @@ function startIntro() {
   if (!V) { setTimeout(startIntro, 200); return; }
   S.mode = 'intro'; S.t0 = performance.now();
   $('view').hidden = false; pivot.visible = true; realColours(false);
-  $('qsil').classList.add('fade');
-  $('quiz').classList.add('leaving');
-  setTimeout(() => { $('quiz').hidden = true; $('quiz').classList.remove('leaving'); }, 500);
+  $('quiz').hidden = true;
 }
 
 function buildStory(j) {
@@ -281,12 +307,13 @@ function tick() {
     if (S.cand >= 0) {
       const k = clamp01(el / DWELL);
       outlines[S.cand].material.uniforms.p.value = ease(k);
+      $('ring').style.setProperty('--p', k); $('ring').hidden = false;
       if (k >= 1) select(S.cand);
     }
     arRenderer.render(arScene, arCamera);
     return;
   }
-  if (S.mode === 'quiz' || S.mode === 'idle') return;
+  if (S.mode === 'quiz' || S.mode === 'idle' || S.mode === 'confirm' || S.mode === 'game') return;
 
   const home = pivot.userData.home;
   if (S.mode === 'intro' && V) {
