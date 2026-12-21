@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centre of population — EU-27, France, Switzerland</title>
+<meta name="description" content="Where the population-weighted centre of the EU-27, France and Switzerland has moved since 1800.">
+<meta property="og:title" content="Centre of population — EU-27, France, Switzerland">
+<meta property="og:image" content="https://antoinebon.net/centre-of-population/centre_eu27.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: #1d3b30; font-family: Georgia, "Times New Roman", serif; line-height: 1.55; }
+  main { max-width: 1100px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: clamp(26px, 4vw, 40px); font-weight: normal; margin-bottom: 12px; }
+  p.lede { font-size: clamp(16px, 2vw, 19px); color: #3e3e3a; max-width: 760px; margin-bottom: 40px; }
+  figure { margin: 0 0 56px; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid #eee; }
+  figcaption { font-size: 16px; color: #3e3e3a; margin-top: 12px; max-width: 760px; }
+  a { color: #1d3b30; }
+  footer { font-size: 14px; color: #6b6b66; border-top: 1px solid #ddd; padding-top: 20px; }
+  footer p + p { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Centre of population: EU-27, France, Switzerland</h1>
+  <p class="lede">The US Census Bureau tracks how America's centre of population has moved west since 1790. These charts apply the same method to Europe: the population-weighted mean centre, recomputed for every year with data, going back as far as the records allow.</p>
+
+  <figure>
+    <img src="centre_eu27.png" alt="Map of the EU-27 centre of population, 1800–2025, moving from St. Gallen east into Bavaria until about 1930, then back west to Lindau on Lake Constance.">
+    <figcaption>EU-27, 1800–2025. The centre drifted east for over a century as Germany and Poland grew and France stagnated, then turned back west from the 1970s. Until about 1840 it sat in Switzerland, outside today's EU.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="centre_france.png" alt="Map of France's centre of population, 1801–2025, in the Cher département, moving north-east until the 1950s then south.">
+    <figcaption>France, 1801–2025. The opposite of the US: the centre moved north-east towards Paris and the industrial north until the 1950s, then south as the south and Atlantic coast grew.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="centre_switzerland.png" alt="Map of Switzerland's centre of population, 1850–2025, near the Napf on the Bern–Lucerne border, moving about 6 km west.">
+    <figcaption>Switzerland, 1850–2025. Barely moves: about 6 km in 175 years, near the Napf on the Bern–Lucerne border.</figcaption>
+  </figure>
+
+  <footer>
+    <p>Method: mean centre of population (US Census Bureau formula) on commune or NUTS 3 region centroids. Where regional data are missing, national totals are distributed using the nearest available regional shares; full notes under each chart.</p>
+    <p>Sources: INSEE, Swiss Federal Statistical Office, Eurostat, GISCO, Gapminder, Natural Earth. <a href="centres_of_population_data.xlsx">Download the yearly centres (xlsx)</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
