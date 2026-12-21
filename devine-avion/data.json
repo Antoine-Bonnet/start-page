@@ -1,0 +1,1829 @@
+{
+ "note": "Chiffres publics arrondis, décembre 2026. Les empreintes radar sont des estimations non officielles ; les pertes viennent des bilans officiels et des comptages OSINT (Oryx, etc.) et restent souvent discutées.",
+ "countries": {
+  "eu": {
+   "name": "Europe",
+   "color": "#1F2A5C",
+   "light": "#8FA3E6"
+  },
+  "us": {
+   "name": "États-Unis",
+   "color": "#6FB3E0",
+   "light": "#A9D3F0"
+  },
+  "ru": {
+   "name": "URSS · Russie",
+   "color": "#B01E23",
+   "light": "#F08A8E"
+  }
+ },
+ "jets": [
+  {
+   "key": "jaguar",
+   "country": "eu",
+   "name": "Jaguar",
+   "maker": "SEPECAT · France / Royaume-Uni",
+   "first": 1968,
+   "role": "Attaque au sol",
+   "speed": "Mach 1,6",
+   "speedSub": "≈ 1 700 km/h",
+   "payload": "4,5 t",
+   "payloadSub": "bombes, roquettes, missiles",
+   "gun": "2 × 30 mm",
+   "gunSub": "canons DEFA ou ADEN",
+   "rcs": "≈ 5 m²",
+   "rcsLog": 0.783,
+   "conflicts": [
+    [
+     "1977",
+     "Mauritanie"
+    ],
+    [
+     "1978 – 1987",
+     "Tchad"
+    ],
+    [
+     "1991",
+     "Guerre du Golfe"
+    ],
+    [
+     "1995",
+     "Bosnie"
+    ],
+    [
+     "1999",
+     "Kargil (Inde)"
+    ]
+   ],
+   "built": "543",
+   "lossText": "Quelques-uns perdus au Tchad et dans le Golfe ; le total exact est mal documenté.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8113,
+    "h": 1.5792,
+    "aspect": 1.7679,
+    "t": 0.0,
+    "ow": 0.9019,
+    "oh": 1.6698
+   },
+   "orient": {
+    "M": [
+     -1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     0.06974,
+     0.0,
+     0.09145
+    ],
+    "L": 16.88086,
+    "span": 8.63539
+   },
+   "quiz": {
+    "answer": "SEPECAT Jaguar",
+    "decoys": [
+     "Dassault/Dornier Alpha Jet",
+     "BAE Hawk 200",
+     "SOKO J-22 Orao",
+     "IAR-93 Vultur",
+     "Aermacchi MB-339"
+    ]
+   }
+  },
+  {
+   "key": "tornado",
+   "country": "eu",
+   "name": "Tornado",
+   "maker": "Panavia · Royaume-Uni / Allemagne / Italie",
+   "first": 1974,
+   "role": "Bombardier tactique",
+   "speed": "Mach 2,2",
+   "speedSub": "≈ 2 400 km/h en altitude",
+   "payload": "9 t",
+   "payloadSub": "bombes, missiles de croisière",
+   "gun": "27 mm",
+   "gunSub": "canon Mauser",
+   "rcs": "≈ 5 m²",
+   "rcsLog": 0.783,
+   "conflicts": [
+    [
+     "1991",
+     "Guerre du Golfe"
+    ],
+    [
+     "1999",
+     "Kosovo"
+    ],
+    [
+     "2003",
+     "Irak"
+    ],
+    [
+     "2011",
+     "Libye"
+    ],
+    [
+     "2014 – 2019",
+     "Irak et Syrie"
+    ],
+    [
+     "2015 –",
+     "Yémen (Arabie saoudite)"
+    ]
+   ],
+   "built": "992",
+   "lossText": "≈ 9 au combat, surtout pendant la guerre du Golfe (1991).",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8811,
+    "h": 0.998,
+    "aspect": 1.1168,
+    "t": 0.1029,
+    "ow": 0.9795,
+    "oh": 1.0963
+   },
+   "orient": {
+    "M": [
+     -0.731354,
+     0.0,
+     0.681998,
+     0.681998,
+     0.0,
+     0.731354,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "c": [
+     -3.71849,
+     -4.07725,
+     3.45087
+    ],
+    "L": 16.49852,
+    "span": 13.57157
+   },
+   "quiz": {
+    "answer": "Panavia Tornado IDS",
+    "decoys": [
+     "Panavia Tornado ADV",
+     "Dassault Mirage G8",
+     "Dassault Mirage G",
+     "SEPECAT Jaguar",
+     "Saab 37 Viggen"
+    ]
+   }
+  },
+  {
+   "key": "superetendard",
+   "country": "eu",
+   "name": "Super Étendard",
+   "maker": "Dassault · France",
+   "first": 1974,
+   "role": "Chasseur embarqué",
+   "speed": "Mach 1",
+   "speedSub": "≈ 1 200 km/h en altitude",
+   "payload": "2,1 t",
+   "payloadSub": "dont le missile Exocet",
+   "gun": "2 × 30 mm",
+   "gunSub": "canons DEFA",
+   "rcs": "≈ 5 m²",
+   "rcsLog": 0.783,
+   "conflicts": [
+    [
+     "1982",
+     "Malouines (Argentine)"
+    ],
+    [
+     "1983 – 1985",
+     "Iran – Irak (Irak)"
+    ],
+    [
+     "1983",
+     "Liban"
+    ],
+    [
+     "1999",
+     "Kosovo"
+    ],
+    [
+     "2001 – 2011",
+     "Afghanistan"
+    ],
+    [
+     "2011",
+     "Libye"
+    ]
+   ],
+   "built": "85",
+   "lossText": "Aucune perte au combat pour la France ; l'Irak en aurait perdu un.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8884,
+    "h": 0.938,
+    "aspect": 1.0496,
+    "t": 0.2057,
+    "ow": 0.9876,
+    "oh": 1.0372
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     -0.0,
+     0.0,
+     1.9286
+    ],
+    "L": 14.34,
+    "span": 9.67486
+   },
+   "quiz": {
+    "answer": "Dassault Super Étendard",
+    "decoys": [
+     "Dassault Étendard IV-M",
+     "Fiat G.91",
+     "Dassault Mystère IV",
+     "Hawker Hunter",
+     "Dassault Super Mystère B2"
+    ]
+   }
+  },
+  {
+   "key": "mirage2000",
+   "country": "eu",
+   "name": "Mirage 2000",
+   "maker": "Dassault · France",
+   "first": 1978,
+   "role": "Chasseur multirôle",
+   "speed": "Mach 2,2",
+   "speedSub": "≈ 2 300 km/h en altitude",
+   "payload": "6,3 t",
+   "payloadSub": "9 points d'emport",
+   "gun": "2 × 30 mm",
+   "gunSub": "canons DEFA",
+   "rcs": "≈ 2 m²",
+   "rcsLog": 0.717,
+   "conflicts": [
+    [
+     "1991",
+     "Guerre du Golfe"
+    ],
+    [
+     "1995",
+     "Bosnie"
+    ],
+    [
+     "1999",
+     "Kosovo et Kargil"
+    ],
+    [
+     "2011",
+     "Libye"
+    ],
+    [
+     "2013",
+     "Mali"
+    ],
+    [
+     "2025 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "601",
+   "lossText": "1 abattu en Bosnie (1995) ; d'autres possibles en Ukraine.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.5708,
+    "aspect": 0.675,
+    "t": 0.3086,
+    "ow": 0.9958,
+    "oh": 0.6708
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     3.39541,
+     0.0,
+     2.70223
+    ],
+    "L": 14.36654,
+    "span": 9.11806
+   },
+   "quiz": {
+    "answer": "Dassault Mirage 2000",
+    "decoys": [
+     "Dassault Mirage III",
+     "Dassault Mirage 5",
+     "Dassault Mirage 50",
+     "Dassault Mirage 4000",
+     "Saab 35 Draken"
+    ]
+   }
+  },
+  {
+   "key": "amx",
+   "country": "eu",
+   "name": "AMX",
+   "maker": "AMX International · Italie / Brésil",
+   "first": 1984,
+   "role": "Attaque légère",
+   "speed": "Mach 0,86",
+   "speedSub": "subsonique · ≈ 1 050 km/h",
+   "payload": "3,8 t",
+   "payloadSub": "bombes guidées",
+   "gun": "27 mm",
+   "gunSub": "canon Vulcan (Italie)",
+   "rcs": "≈ 2 m²",
+   "rcsLog": 0.717,
+   "conflicts": [
+    [
+     "1999",
+     "Kosovo"
+    ],
+    [
+     "2009 – 2014",
+     "Afghanistan"
+    ],
+    [
+     "2011",
+     "Libye"
+    ]
+   ],
+   "built": "≈ 200",
+   "lossText": "Aucune perte au combat connue.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.2833,
+    "aspect": 0.3875,
+    "t": 0.4114,
+    "ow": 0.9958,
+    "oh": 0.3833
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     -2.30585,
+     -0.0,
+     2.84248
+    ],
+    "L": 17.27744,
+    "span": 11.95765
+   },
+   "quiz": {
+    "answer": "AMX International AMX",
+    "decoys": [
+     "Dassault/Dornier Alpha Jet",
+     "BAE Hawk 200",
+     "Aermacchi M-346",
+     "SEPECAT Jaguar",
+     "Aero L-159 ALCA"
+    ]
+   }
+  },
+  {
+   "key": "rafale",
+   "country": "eu",
+   "name": "Rafale",
+   "maker": "Dassault · France",
+   "first": 1986,
+   "role": "Chasseur multirôle",
+   "speed": "Mach 1,8",
+   "speedSub": "≈ 1 900 km/h en altitude",
+   "payload": "9,5 t",
+   "payloadSub": "14 points d'emport",
+   "gun": "30 mm",
+   "gunSub": "canon revolver · 125 obus",
+   "rcs": "≈ 1 m²",
+   "rcsLog": 0.667,
+   "conflicts": [
+    [
+     "2002 – 2011",
+     "Afghanistan"
+    ],
+    [
+     "2011",
+     "Libye"
+    ],
+    [
+     "2013",
+     "Mali"
+    ],
+    [
+     "2014 –",
+     "Irak et Syrie"
+    ],
+    [
+     "2025",
+     "Inde – Pakistan"
+    ]
+   ],
+   "built": "300+",
+   "lossText": "1 seule perte confirmée au combat (Inde, mai 2025) ; le Pakistan en revendique davantage.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.2958,
+    "aspect": 0.4,
+    "t": 0.5143,
+    "ow": 0.9958,
+    "oh": 0.3958
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     28.83427,
+     -0.0,
+     6.04586
+    ],
+    "L": 156.14333,
+    "span": 107.49317
+   },
+   "quiz": {
+    "answer": "Dassault Rafale",
+    "decoys": [
+     "Eurofighter Typhoon",
+     "Saab JAS 39 Gripen",
+     "BAe EAP",
+     "Dassault Mirage 4000",
+     "Saab 37 Viggen"
+    ]
+   }
+  },
+  {
+   "key": "gripen",
+   "country": "eu",
+   "name": "Gripen",
+   "maker": "Saab · Suède",
+   "first": 1988,
+   "role": "Chasseur multirôle",
+   "speed": "Mach 2",
+   "speedSub": "≈ 2 100 km/h en altitude",
+   "payload": "5,3 t",
+   "payloadSub": "8 points d'emport",
+   "gun": "27 mm",
+   "gunSub": "canon Mauser",
+   "rcs": "≈ 0,5 m²",
+   "rcsLog": 0.616,
+   "conflicts": [
+    [
+     "2011",
+     "Libye (reconnaissance)"
+    ]
+   ],
+   "built": "≈ 290",
+   "lossText": "Aucune perte au combat.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.4813,
+    "aspect": 0.5854,
+    "t": 0.6171,
+    "ow": 0.9958,
+    "oh": 0.5813
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     31.11954,
+     -0.0,
+     3.43695
+    ],
+    "L": 152.25091,
+    "span": 85.86583
+   },
+   "quiz": {
+    "answer": "Saab JAS 39 Gripen",
+    "decoys": [
+     "Dassault Rafale",
+     "Eurofighter Typhoon",
+     "BAe EAP",
+     "Saab 37 Viggen",
+     "Dassault Mirage 2000"
+    ]
+   }
+  },
+  {
+   "key": "typhoon",
+   "country": "eu",
+   "name": "Typhoon",
+   "maker": "Eurofighter · Allemagne / R.-U. / Italie / Espagne",
+   "first": 1994,
+   "role": "Chasseur multirôle",
+   "speed": "Mach 2",
+   "speedSub": "≈ 2 100 km/h en altitude",
+   "payload": "7,5 t",
+   "payloadSub": "13 points d'emport",
+   "gun": "27 mm",
+   "gunSub": "canon Mauser",
+   "rcs": "≈ 0,5 m²",
+   "rcsLog": 0.616,
+   "conflicts": [
+    [
+     "2011",
+     "Libye"
+    ],
+    [
+     "2015 –",
+     "Irak et Syrie"
+    ],
+    [
+     "2015 –",
+     "Yémen (Arabie saoudite)"
+    ],
+    [
+     "2026",
+     "Moyen-Orient (drones)"
+    ]
+   ],
+   "built": "≈ 640",
+   "lossText": "Aucune perte confirmée au combat.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.8146,
+    "aspect": 0.9187,
+    "t": 0.72,
+    "ow": 0.9958,
+    "oh": 0.9146
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     27.38217,
+     0.0,
+     5.57564
+    ],
+    "L": 159.76917,
+    "span": 108.30852
+   },
+   "quiz": {
+    "answer": "Eurofighter Typhoon",
+    "decoys": [
+     "Dassault Rafale",
+     "BAe EAP",
+     "Saab JAS 39 Gripen",
+     "Dassault Mirage 4000",
+     "Saab 37 Viggen"
+    ]
+   }
+  },
+  {
+   "key": "f16",
+   "country": "us",
+   "name": "F-16 Fighting Falcon",
+   "maker": "General Dynamics · États-Unis",
+   "first": 1974,
+   "role": "Chasseur multirôle",
+   "speed": "Mach 2",
+   "speedSub": "≈ 2 100 km/h en altitude",
+   "payload": "7,7 t",
+   "payloadSub": "11 points d'emport",
+   "gun": "20 mm",
+   "gunSub": "canon rotatif M61",
+   "rcs": "≈ 1,2 m²",
+   "rcsLog": 0.68,
+   "conflicts": [
+    [
+     "1981 – 1982",
+     "Irak et Liban (Israël)"
+    ],
+    [
+     "1991",
+     "Guerre du Golfe"
+    ],
+    [
+     "1995 – 1999",
+     "Bosnie et Kosovo"
+    ],
+    [
+     "2001 –",
+     "Afghanistan, Irak, Syrie"
+    ],
+    [
+     "2024 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "4 600+",
+   "lossText": "Une petite partie seulement sur 4 600 : quelques-uns dans le Golfe et les Balkans, et 5 en Ukraine (souvent sans tir ennemi confirmé).",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8398,
+    "h": 1.3418,
+    "aspect": 1.502,
+    "t": 0.0,
+    "ow": 0.9336,
+    "oh": 1.4355
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     25.93522,
+     -0.0,
+     7.02828
+    ],
+    "L": 150.91997,
+    "span": 93.93575
+   },
+   "quiz": {
+    "answer": "General Dynamics F-16",
+    "decoys": [
+     "General Dynamics F-16XL",
+     "Northrop YF-17 Cobra",
+     "Northrop F-20 Tigershark",
+     "McDonnell Douglas F/A-18C Hornet",
+     "Northrop F-5E Tiger II"
+    ]
+   }
+  },
+  {
+   "key": "f117",
+   "country": "us",
+   "name": "F-117 Nighthawk",
+   "maker": "Lockheed · États-Unis",
+   "first": 1981,
+   "role": "Bombardier furtif",
+   "speed": "Mach 0,92",
+   "speedSub": "subsonique · ≈ 1 000 km/h",
+   "payload": "2,3 t",
+   "payloadSub": "2 bombes en soute",
+   "gun": "Aucun",
+   "gunSub": "pas de canon : la furtivité d'abord",
+   "rcs": "≈ 0,003 m²",
+   "rcsLog": 0.246,
+   "conflicts": [
+    [
+     "1989",
+     "Panama"
+    ],
+    [
+     "1991",
+     "Guerre du Golfe"
+    ],
+    [
+     "1999",
+     "Kosovo"
+    ],
+    [
+     "2001",
+     "Afghanistan"
+    ],
+    [
+     "2003",
+     "Irak"
+    ]
+   ],
+   "built": "64",
+   "lossText": "1 abattu au-dessus de la Serbie en 1999, la seule perte au combat.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8498,
+    "h": 1.2826,
+    "aspect": 1.4328,
+    "t": 0.1029,
+    "ow": 0.9447,
+    "oh": 1.3775
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     -0.12498,
+     0.0,
+     0.74278
+    ],
+    "L": 20.69684,
+    "span": 13.25682
+   },
+   "quiz": {
+    "answer": "Lockheed F-117 Nighthawk",
+    "decoys": [
+     "Lockheed Have Blue",
+     "Northrop Tacit Blue",
+     "Boeing Bird of Prey",
+     "McDonnell Douglas A-12 Avenger II",
+     "Northrop Grumman X-47A Pegasus"
+    ]
+   }
+  },
+  {
+   "key": "b1b",
+   "country": "us",
+   "name": "B-1B Lancer",
+   "maker": "Rockwell · États-Unis",
+   "first": 1984,
+   "role": "Bombardier lourd",
+   "speed": "Mach 1,25",
+   "speedSub": "≈ 1 330 km/h en altitude",
+   "payload": "34 t",
+   "payloadSub": "en soute",
+   "gun": "Aucun",
+   "gunSub": "pas de canon",
+   "rcs": "≈ 1 m²",
+   "rcsLog": 0.667,
+   "conflicts": [
+    [
+     "1998",
+     "Irak"
+    ],
+    [
+     "1999",
+     "Kosovo"
+    ],
+    [
+     "2001 –",
+     "Afghanistan"
+    ],
+    [
+     "2003",
+     "Irak"
+    ],
+    [
+     "2011",
+     "Libye"
+    ],
+    [
+     "2014 –",
+     "Syrie"
+    ]
+   ],
+   "built": "100",
+   "lossText": "Aucune perte au combat.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.8958,
+    "aspect": 1.0,
+    "t": 0.2057,
+    "ow": 0.9958,
+    "oh": 0.9958
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     -1,
+     -1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     2.32893,
+     -0.00453,
+     4.97932
+    ],
+    "L": 45.78544,
+    "span": 45.00736
+   },
+   "quiz": {
+    "answer": "Rockwell B-1B Lancer",
+    "decoys": [
+     "Rockwell B-1A",
+     "General Dynamics FB-111A",
+     "North American XB-70 Valkyrie",
+     "General Dynamics F-111F",
+     "Grumman F-14 Tomcat"
+    ]
+   }
+  },
+  {
+   "key": "b2",
+   "country": "us",
+   "name": "B-2 Spirit",
+   "maker": "Northrop · États-Unis",
+   "first": 1989,
+   "role": "Bombardier furtif",
+   "speed": "Mach 0,95",
+   "speedSub": "subsonique · ≈ 1 000 km/h",
+   "payload": "18 t",
+   "payloadSub": "en soute, dont des bombes de 14 t",
+   "gun": "Aucun",
+   "gunSub": "pas de canon",
+   "rcs": "≈ 0,001 m²",
+   "rcsLog": 0.167,
+   "conflicts": [
+    [
+     "1999",
+     "Kosovo"
+    ],
+    [
+     "2001",
+     "Afghanistan"
+    ],
+    [
+     "2003",
+     "Irak"
+    ],
+    [
+     "2011",
+     "Libye"
+    ],
+    [
+     "2024",
+     "Yémen"
+    ],
+    [
+     "2025 – 2026",
+     "Iran"
+    ]
+   ],
+   "built": "21",
+   "lossText": "Aucune perte au combat (un seul détruit, par accident, en 2008).",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.5563,
+    "aspect": 0.6604,
+    "t": 0.3086,
+    "ow": 0.9958,
+    "oh": 0.6562
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     -11.7826,
+     0.0,
+     -4.86657
+    ],
+    "L": 214.85912,
+    "span": 523.71594
+   },
+   "quiz": {
+    "answer": "Northrop B-2 Spirit",
+    "decoys": [
+     "Northrop Grumman B-21 Raider",
+     "Northrop YB-49",
+     "Northrop Grumman X-47B",
+     "Lockheed Martin RQ-170 Sentinel",
+     "Northrop N-9M"
+    ]
+   }
+  },
+  {
+   "key": "superhornet",
+   "country": "us",
+   "name": "F/A-18E/F Super Hornet",
+   "maker": "Boeing · États-Unis",
+   "first": 1995,
+   "role": "Chasseur embarqué",
+   "speed": "Mach 1,8",
+   "speedSub": "≈ 1 900 km/h en altitude",
+   "payload": "8 t",
+   "payloadSub": "11 points d'emport",
+   "gun": "20 mm",
+   "gunSub": "canon rotatif M61",
+   "rcs": "≈ 1 m²",
+   "rcsLog": 0.667,
+   "conflicts": [
+    [
+     "2003",
+     "Irak"
+    ],
+    [
+     "2001 –",
+     "Afghanistan"
+    ],
+    [
+     "2014 –",
+     "Irak et Syrie"
+    ],
+    [
+     "2023 – 2025",
+     "mer Rouge et Yémen"
+    ],
+    [
+     "2026",
+     "Iran"
+    ]
+   ],
+   "built": "≈ 600",
+   "lossText": "Jamais abattu par l'ennemi : 1 abattu par erreur par un croiseur américain (déc. 2024), 2 perdus en mer par accident (2025).",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.2417,
+    "aspect": 0.3458,
+    "t": 0.4114,
+    "ow": 0.9958,
+    "oh": 0.3417
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     25.63974,
+     -0.0,
+     2.86664
+    ],
+    "L": 182.86158,
+    "span": 130.35867
+   },
+   "quiz": {
+    "answer": "Boeing F/A-18E/F Super Hornet",
+    "decoys": [
+     "McDonnell Douglas F/A-18C Hornet",
+     "Northrop YF-17 Cobra",
+     "Boeing F-15E Strike Eagle",
+     "Grumman F-14D Tomcat",
+     "Northrop F-20 Tigershark"
+    ]
+   }
+  },
+  {
+   "key": "f22",
+   "country": "us",
+   "name": "F-22 Raptor",
+   "maker": "Lockheed Martin · États-Unis",
+   "first": 1997,
+   "role": "Chasseur furtif",
+   "speed": "Mach 2,25",
+   "speedSub": "≈ 2 400 km/h · vol supersonique sans postcombustion",
+   "payload": "≈ 1 t en soute",
+   "payloadSub": "+ missiles air-air",
+   "gun": "20 mm",
+   "gunSub": "canon rotatif M61",
+   "rcs": "≈ 0,0001 m²",
+   "rcsLog": 0,
+   "conflicts": [
+    [
+     "2014 –",
+     "Syrie"
+    ],
+    [
+     "2023",
+     "ballon chinois abattu"
+    ],
+    [
+     "2025 – 2026",
+     "Iran"
+    ]
+   ],
+   "built": "195",
+   "lossText": "Aucune perte au combat.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.2146,
+    "aspect": 0.3187,
+    "t": 0.5143,
+    "ow": 0.9958,
+    "oh": 0.3146
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     40.44794,
+     -0.0,
+     5.42903
+    ],
+    "L": 189.95203,
+    "span": 135.60596
+   },
+   "quiz": {
+    "answer": "Lockheed Martin F-22 Raptor",
+    "decoys": [
+     "Lockheed Martin F-35",
+     "Northrop YF-23",
+     "McDonnell Douglas F-15 Eagle",
+     "Boeing X-32",
+     "Boeing F/A-18E Super Hornet"
+    ]
+   }
+  },
+  {
+   "key": "f35",
+   "country": "us",
+   "name": "F-35 Lightning II",
+   "maker": "Lockheed Martin · États-Unis",
+   "first": 2006,
+   "role": "Chasseur furtif multirôle",
+   "speed": "Mach 1,6",
+   "speedSub": "≈ 1 900 km/h en altitude",
+   "payload": "8,1 t",
+   "payloadSub": "en soute et sous les ailes",
+   "gun": "25 mm",
+   "gunSub": "canon intégré (F-35A)",
+   "rcs": "≈ 0,001 m²",
+   "rcsLog": 0.167,
+   "conflicts": [
+    [
+     "2018 –",
+     "Moyen-Orient (Israël)"
+    ],
+    [
+     "2019 –",
+     "Irak et Syrie"
+    ],
+    [
+     "2025",
+     "Iran (Midnight Hammer)"
+    ],
+    [
+     "2026",
+     "Iran (Epic Fury)"
+    ]
+   ],
+   "built": "1 355+",
+   "lossText": "Aucun abattu de façon confirmée ; 1 endommagé au-dessus de l'Iran en 2026 (l'Iran dit l'avoir abattu).",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.4771,
+    "aspect": 0.5813,
+    "t": 0.6171,
+    "ow": 0.9958,
+    "oh": 0.5771
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     21.85935,
+     -0.0,
+     0.12648
+    ],
+    "L": 157.29211,
+    "span": 131.59036
+   },
+   "quiz": {
+    "answer": "Lockheed Martin F-35 Lightning II",
+    "decoys": [
+     "Lockheed Martin F-22 Raptor",
+     "Boeing X-32",
+     "Northrop YF-23",
+     "General Dynamics F-16",
+     "Boeing F/A-18E Super Hornet"
+    ]
+   }
+  },
+  {
+   "key": "b21",
+   "country": "us",
+   "name": "B-21 Raider",
+   "maker": "Northrop Grumman · États-Unis",
+   "first": 2023,
+   "role": "Bombardier furtif",
+   "speed": "Subsonique",
+   "speedSub": "vitesse exacte secrète",
+   "payload": "Secret",
+   "payloadSub": "armes conventionnelles et nucléaires",
+   "gun": "Aucun",
+   "gunSub": "pas de canon",
+   "rcs": "Secret, sans doute le plus faible",
+   "rcsLog": 0.0,
+   "conflicts": [
+    [
+     "2027",
+     "entrée en service prévue"
+    ]
+   ],
+   "built": "2 en essais",
+   "lossText": "Jamais engagé au combat. Au moins 100 sont prévus.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.6062,
+    "aspect": 0.7104,
+    "t": 0.72,
+    "ow": 0.9958,
+    "oh": 0.7063
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     -3e-05,
+     0.0,
+     2.31069
+    ],
+    "L": 20.82631,
+    "span": 46.24
+   },
+   "quiz": {
+    "answer": "Northrop Grumman B-21 Raider",
+    "decoys": [
+     "Northrop B-2 Spirit",
+     "Northrop Grumman X-47B",
+     "Lockheed Martin RQ-170 Sentinel",
+     "Northrop YB-49",
+     "Boeing X-45C"
+    ]
+   }
+  },
+  {
+   "key": "tu22m",
+   "country": "ru",
+   "name": "Tu-22M",
+   "maker": "Tupolev · URSS / Russie",
+   "first": 1969,
+   "role": "Bombardier à long rayon",
+   "speed": "Mach 1,9",
+   "speedSub": "≈ 2 000 km/h en altitude",
+   "payload": "24 t",
+   "payloadSub": "bombes et missiles antinavires",
+   "gun": "23 mm",
+   "gunSub": "tourelle de queue",
+   "rcs": "≈ 15 m²",
+   "rcsLog": 0.863,
+   "conflicts": [
+    [
+     "1980s",
+     "Afghanistan"
+    ],
+    [
+     "1995",
+     "Tchétchénie"
+    ],
+    [
+     "2008",
+     "Géorgie"
+    ],
+    [
+     "2015 –",
+     "Syrie"
+    ],
+    [
+     "2022 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "497",
+   "lossText": "1 en Géorgie (2008) ; en Ukraine, au moins 4 détruits au sol lors de l'opération « Toile d'araignée » (2025) et quelques autres.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.874,
+    "h": 1.0813,
+    "aspect": 1.2073,
+    "t": 0.0,
+    "ow": 0.9715,
+    "oh": 1.1789
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     0.01575,
+     -6e-05,
+     208.89454
+    ],
+    "L": 1487.83252,
+    "span": 1198.67297
+   },
+   "quiz": {
+    "answer": "Tupolev Tu-22M3",
+    "decoys": [
+     "Tupolev Tu-160",
+     "Tupolev Tu-22",
+     "Soukhoï Su-24",
+     "Soukhoï T-4",
+     "Tupolev Tu-128"
+    ]
+   }
+  },
+  {
+   "key": "su25",
+   "country": "ru",
+   "name": "Su-25",
+   "maker": "Soukhoï · URSS / Russie",
+   "first": 1975,
+   "role": "Appui au sol",
+   "speed": "Mach 0,8",
+   "speedSub": "subsonique · ≈ 950 km/h",
+   "payload": "4,4 t",
+   "payloadSub": "10 points d'emport",
+   "gun": "30 mm",
+   "gunSub": "canon double GSh-30-2",
+   "rcs": "≈ 10 m²",
+   "rcsLog": 0.833,
+   "conflicts": [
+    [
+     "1981 – 1989",
+     "Afghanistan"
+    ],
+    [
+     "1980s",
+     "Iran – Irak"
+    ],
+    [
+     "1994 – 2000",
+     "Tchétchénie"
+    ],
+    [
+     "2008",
+     "Géorgie"
+    ],
+    [
+     "2015 –",
+     "Syrie"
+    ],
+    [
+     "2022 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "1 000+",
+   "lossText": "Le plus abattu de cette affiche : ≈ 40 côté russe rien qu'en Ukraine depuis 2022 (comptage Oryx), et des dizaines en Afghanistan.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.8583,
+    "aspect": 0.9625,
+    "t": 0.1029,
+    "ow": 0.9958,
+    "oh": 0.9583
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     -1,
+     -1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     -1.37417,
+     -0.00526,
+     4.83742
+    ],
+    "L": 31.81822,
+    "span": 29.75536
+   },
+   "quiz": {
+    "answer": "Soukhoï Su-25",
+    "decoys": [
+     "Soukhoï Su-17",
+     "MiG-27",
+     "Yakovlev Yak-130",
+     "Iliouchine Il-102",
+     "Soukhoï Su-7"
+    ]
+   }
+  },
+  {
+   "key": "mig31",
+   "country": "ru",
+   "name": "MiG-31",
+   "maker": "Mikoïan · URSS / Russie",
+   "first": 1975,
+   "role": "Intercepteur",
+   "speed": "Mach 2,83",
+   "speedSub": "≈ 3 000 km/h : le plus rapide de l'affiche",
+   "payload": "4 missiles longue portée",
+   "payloadSub": "ou 1 missile hypersonique Kinjal",
+   "gun": "23 mm",
+   "gunSub": "canon rotatif GSh-6-23",
+   "rcs": "≈ 15 m²",
+   "rcsLog": 0.863,
+   "conflicts": [
+    [
+     "2022 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "≈ 520",
+   "lossText": "≈ 3 à 5 en Ukraine selon les comptages OSINT.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8848,
+    "h": 0.9856,
+    "aspect": 1.1008,
+    "t": 0.2057,
+    "ow": 0.9835,
+    "oh": 1.0844
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     0.5223,
+     0.0,
+     0.02225
+    ],
+    "L": 2.28288,
+    "span": 1.39765
+   },
+   "quiz": {
+    "answer": "MiG-31",
+    "decoys": [
+     "MiG-25",
+     "Soukhoï Su-15",
+     "Tupolev Tu-128",
+     "Soukhoï Su-27",
+     "MiG-23"
+    ]
+   }
+  },
+  {
+   "key": "tu160",
+   "country": "ru",
+   "name": "Tu-160",
+   "maker": "Tupolev · URSS / Russie",
+   "first": 1981,
+   "role": "Bombardier stratégique",
+   "speed": "Mach 2,05",
+   "speedSub": "≈ 2 200 km/h : le bombardier le plus rapide",
+   "payload": "40 t",
+   "payloadSub": "en soute, dont 12 missiles de croisière",
+   "gun": "Aucun",
+   "gunSub": "pas de canon",
+   "rcs": "≈ 15 m²",
+   "rcsLog": 0.863,
+   "conflicts": [
+    [
+     "2015 –",
+     "Syrie"
+    ],
+    [
+     "2022 –",
+     "Ukraine (tirs de missiles)"
+    ]
+   ],
+   "built": "≈ 36",
+   "lossText": "Aucune perte confirmée.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.5271,
+    "aspect": 0.6312,
+    "t": 0.3086,
+    "ow": 0.9958,
+    "oh": 0.6271
+   },
+   "orient": {
+    "M": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     0.20221,
+     -0.00051,
+     27.09711
+    ],
+    "L": 225.50278,
+    "span": 237.25169
+   },
+   "quiz": {
+    "answer": "Tupolev Tu-160",
+    "decoys": [
+     "Tupolev Tu-22M3",
+     "Soukhoï T-4",
+     "Myasichtchev M-50",
+     "Soukhoï Su-24",
+     "Tupolev Tu-144"
+    ]
+   }
+  },
+  {
+   "key": "su34",
+   "country": "ru",
+   "name": "Su-34",
+   "maker": "Soukhoï · Russie",
+   "first": 1990,
+   "role": "Chasseur-bombardier",
+   "speed": "Mach 1,8",
+   "speedSub": "≈ 1 900 km/h en altitude",
+   "payload": "8 t",
+   "payloadSub": "12 points d'emport",
+   "gun": "30 mm",
+   "gunSub": "canon GSh-30-1",
+   "rcs": "≈ 10 m²",
+   "rcsLog": 0.833,
+   "conflicts": [
+    [
+     "2008",
+     "Géorgie"
+    ],
+    [
+     "2015 –",
+     "Syrie"
+    ],
+    [
+     "2022 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "≈ 180",
+   "lossText": "≈ 35 à 50 en Ukraine selon les comptages OSINT : le chasseur russe le plus perdu.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.2437,
+    "aspect": 0.3479,
+    "t": 0.4114,
+    "ow": 0.9958,
+    "oh": 0.3438
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     2.91951,
+     0.0,
+     0.69711
+    ],
+    "L": 24.12792,
+    "span": 14.73184
+   },
+   "quiz": {
+    "answer": "Soukhoï Su-34",
+    "decoys": [
+     "Soukhoï Su-30",
+     "Soukhoï Su-33",
+     "Soukhoï Su-27",
+     "Soukhoï Su-35",
+     "Soukhoï Su-27UB"
+    ]
+   }
+  },
+  {
+   "key": "mig35",
+   "country": "ru",
+   "name": "MiG-35",
+   "maker": "Mikoïan · Russie",
+   "first": 2007,
+   "role": "Chasseur multirôle",
+   "speed": "Mach 2,2",
+   "speedSub": "≈ 2 400 km/h en altitude",
+   "payload": "6,5 t",
+   "payloadSub": "9 points d'emport",
+   "gun": "30 mm",
+   "gunSub": "canon GSh-30-1",
+   "rcs": "≈ 3 m²",
+   "rcsLog": 0.746,
+   "conflicts": [],
+   "built": "≈ 10",
+   "lossText": "Jamais engagé au combat : très peu ont été construits.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.2146,
+    "aspect": 0.3187,
+    "t": 0.5143,
+    "ow": 0.9958,
+    "oh": 0.3146
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     34.48628,
+     -0.0,
+     3.53789
+    ],
+    "L": 175.57666,
+    "span": 119.97351
+   },
+   "quiz": {
+    "answer": "MiG-35",
+    "decoys": [
+     "MiG-29 (9.12)",
+     "Soukhoï Su-27",
+     "Soukhoï Su-35",
+     "Yakovlev Yak-141",
+     "MiG-23"
+    ]
+   }
+  },
+  {
+   "key": "su35",
+   "country": "ru",
+   "name": "Su-35",
+   "maker": "Soukhoï · Russie",
+   "first": 2008,
+   "role": "Chasseur de supériorité aérienne",
+   "speed": "Mach 2,25",
+   "speedSub": "≈ 2 400 km/h en altitude",
+   "payload": "8 t",
+   "payloadSub": "12 points d'emport",
+   "gun": "30 mm",
+   "gunSub": "canon GSh-30-1",
+   "rcs": "≈ 3 m²",
+   "rcsLog": 0.746,
+   "conflicts": [
+    [
+     "2016 –",
+     "Syrie"
+    ],
+    [
+     "2022 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "≈ 170",
+   "lossText": "≈ 8 à 12 en Ukraine selon les comptages OSINT.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.4146,
+    "aspect": 0.5188,
+    "t": 0.6171,
+    "ow": 0.9958,
+    "oh": 0.5146
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     28.73206,
+     0.0,
+     6.38867
+    ],
+    "L": 218.76343,
+    "span": 147.84996
+   },
+   "quiz": {
+    "answer": "Soukhoï Su-35S",
+    "decoys": [
+     "Soukhoï Su-27",
+     "Soukhoï Su-30SM",
+     "Soukhoï Su-33",
+     "Soukhoï Su-37",
+     "MiG-29"
+    ]
+   }
+  },
+  {
+   "key": "su57",
+   "country": "ru",
+   "name": "Su-57",
+   "maker": "Soukhoï · Russie",
+   "first": 2010,
+   "role": "Chasseur furtif",
+   "speed": "Mach 2",
+   "speedSub": "≈ 2 100 km/h en altitude",
+   "payload": "≈ 7,5 t",
+   "payloadSub": "en soute et sous les ailes",
+   "gun": "30 mm",
+   "gunSub": "canon GSh-30-1",
+   "rcs": "≈ 0,1 à 1 m² (débattu)",
+   "rcsLog": 0.5,
+   "conflicts": [
+    [
+     "2018",
+     "Syrie (essais)"
+    ],
+    [
+     "2022 –",
+     "Ukraine"
+    ]
+   ],
+   "built": "≈ 40",
+   "lossText": "Quelques-uns touchés au sol par des drones ukrainiens depuis 2024 ; les chiffres restent débattus.",
+   "place": {
+    "cx": 0.0,
+    "cy": -0.0,
+    "w": 0.8958,
+    "h": 0.6875,
+    "aspect": 0.7917,
+    "t": 0.72,
+    "ow": 0.9958,
+    "oh": 0.7875
+   },
+   "orient": {
+    "M": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     1,
+     0
+    ],
+    "c": [
+     10.98898,
+     -0.0,
+     -1.36846
+    ],
+    "L": 195.89626,
+    "span": 141.70476
+   },
+   "quiz": {
+    "answer": "Soukhoï Su-57",
+    "decoys": [
+     "MiG 1.44",
+     "Soukhoï Su-75 Checkmate",
+     "Soukhoï Su-47 Berkut",
+     "Soukhoï Su-35",
+     "MiG-31"
+    ]
+   }
+  }
+ ]
+}

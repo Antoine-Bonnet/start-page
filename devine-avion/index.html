@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Devine l’avion · AR</title>
+<meta name="theme-color" content="#0d0f13">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Crimson+Text:ital,wght@0,600;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+
+<header class="top">
+  <div class="brand">DEVINE L’AVION</div>
+  <div id="chip" class="chip" hidden></div>
+</header>
+
+<section id="intro" class="screen">
+  <div class="intro-inner">
+    <h1>DEVINE<br>L’AVION</h1>
+    <p>Vise un avion de l’affiche avec la caméra : il va décoller.</p>
+    <button id="start" class="btn primary">LANCER LA CAMÉRA</button>
+    <p id="introMsg" class="small"></p>
+  </div>
+</section>
+
+<div id="scanUI" class="scan" hidden>
+  <div class="reticle"></div>
+  <div class="scanline"></div>
+  <div class="hint"><b>Vise un avion de l’affiche</b><span>Approche-toi jusqu’à ce qu’une seule silhouette remplisse le cadre.</span></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<section id="sheet" class="sheet" hidden>
+  <div id="sheetBody"></div>
+  <div class="sheet-foot">
+    <div id="dots" class="dots"></div>
+    <button id="next" class="btn primary">SUIVANT</button>
+  </div>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
