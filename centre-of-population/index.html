@@ -2,49 +2,338 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Centre of population — EU-27, France, Switzerland</title>
-<meta name="description" content="Where the population-weighted centre of the EU-27, France and Switzerland has moved since 1800.">
+<meta name="description" content="Scroll through 225 years: where the population-weighted centre of the EU-27, France and Switzerland moved, and why.">
 <meta property="og:title" content="Centre of population — EU-27, France, Switzerland">
+<meta property="og:description" content="Scroll through 225 years of where the middle of everyone lives.">
 <meta property="og:image" content="https://antoinebon.net/centre-of-population/centre_eu27.png">
+<meta name="theme-color" content="#111214">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #fff; color: #1d3b30; font-family: Georgia, "Times New Roman", serif; line-height: 1.55; }
-  main { max-width: 1100px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-size: clamp(26px, 4vw, 40px); font-weight: normal; margin-bottom: 12px; }
-  p.lede { font-size: clamp(16px, 2vw, 19px); color: #3e3e3a; max-width: 760px; margin-bottom: 40px; }
-  figure { margin: 0 0 56px; }
-  figure img { width: 100%; height: auto; display: block; border: 1px solid #eee; }
-  figcaption { font-size: 16px; color: #3e3e3a; margin-top: 12px; max-width: 760px; }
-  a { color: #1d3b30; }
-  footer { font-size: 14px; color: #6b6b66; border-top: 1px solid #ddd; padding-top: 20px; }
-  footer p + p { margin-top: 8px; }
+  :root {
+    --bg: #111214; --panel: #18191C; --card: rgba(24,25,28,0.92); --line: #2C2E33;
+    --land: #1E2024; --fine: #26282D; --fine2: #3C3F46; --admin: #33363D; --borders: #6B6E78;
+    --rivers: #2C3846; --lakes: #15191F; --text: #F4F4F2; --muted: #9EA0A7; --soft: #D8D8D3;
+    --trail: #EDEDEA; --recent: #FF7A1A; --hl: #B34A00;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--recent); outline-offset: 2px; }
+  a { color: var(--soft); }
+  .kicker { font-size: 11px; letter-spacing: 0.16em; font-weight: 500; color: var(--soft); text-transform: uppercase; }
+
+  .scroller { height: 720vh; position: relative; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100dvh; display: grid; grid-template-columns: 280px minmax(0, 1fr); overflow: hidden; }
+
+  nav { background: var(--panel); border-right: 1px solid var(--line); padding: 40px 28px 28px; display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+  .regions { display: flex; flex-direction: column; gap: 14px; }
+  .region { text-align: left; font-size: 22px; min-height: 44px; color: var(--muted); }
+  .region[aria-pressed="true"] { color: var(--text); font-weight: 500; }
+  .steps { list-style: none; margin: 4px 0 6px; padding: 0 0 0 14px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .steps button { font-size: 14px; color: var(--muted); text-align: left; min-height: 28px; }
+  .steps button[aria-current="step"] { color: var(--recent); font-weight: 500; }
+  .navnote { margin-top: auto; font-size: 11px; line-height: 1.5; color: var(--muted); }
+
+  .main { position: relative; min-width: 0; min-height: 0; }
+  .mapbox { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+  #map { display: block; width: 100%; height: 100%; }
+  .year { position: absolute; left: 32px; top: 18px; font-size: clamp(72px, 9vw, 128px); font-weight: 300; line-height: 1; letter-spacing: -0.03em; text-shadow: 0 0 22px var(--bg); pointer-events: none; }
+  .scale { position: absolute; right: 28px; bottom: 150px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--soft); pointer-events: none; }
+  .scale i { display: block; height: 6px; border: 1.5px solid var(--soft); border-top: 0; }
+  .hint { position: absolute; left: 50%; top: 32px; transform: translateX(-50%); background: var(--card); color: var(--soft); font-size: 13px; padding: 8px 14px; display: flex; gap: 8px; align-items: center; transition: opacity .3s; pointer-events: none; }
+
+  .cards { position: absolute; right: 24px; top: 24px; width: 300px; display: flex; flex-direction: column; gap: 12px; z-index: 2; }
+  .card { background: var(--card); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .lbl { font-size: 12px; color: var(--muted); }
+  .val { font-size: 18px; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  #pop { width: 100%; height: 90px; display: block; overflow: hidden; }
+  #dens { width: 100%; height: 230px; display: block; }
+  .densnote { font-size: 11px; line-height: 1.4; color: var(--muted); }
+
+  .caption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: var(--card); border-top: 1px solid var(--line); padding: 22px 36px 26px; display: flex; flex-direction: column; gap: 8px; }
+  .caphead { display: flex; justify-content: space-between; align-items: baseline; }
+  .capyear { display: none; font-size: 30px; font-weight: 300; line-height: 1; }
+  .captext { font-size: clamp(20px, 2vw, 28px); line-height: 1.3; max-width: 1000px; margin: 0; }
+  .captext mark { background: var(--hl); color: #fff; padding: 0 6px; }
+
+  footer { background: var(--bg); border-top: 1px solid var(--line); padding: 40px 36px 56px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  footer .inner { max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
+  footer h2 { color: var(--text); font-size: 18px; font-weight: 500; margin: 0 0 4px; }
+
+  /* Phone: key message, map, density, population */
+  @media (max-width: 860px) {
+    .stage { display: flex; flex-direction: column; }
+    nav { border-right: 0; padding: 10px 12px 8px; gap: 0; }
+    nav > .kicker, .navnote, .steps { display: none; }
+    .regions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .region { font-size: 15px; text-align: center; padding: 8px 4px; color: var(--soft); }
+    .region[aria-pressed="true"] { background: var(--hl); color: #fff; font-weight: 400; }
+    .main { flex: 1; display: flex; flex-direction: column; }
+    .caption { position: static; order: 1; padding: 12px 16px; border-top: 0; border-bottom: 1px solid var(--line); background: var(--panel); min-height: 128px; }
+    .capyear { display: block; }
+    .captext { font-size: 17px; line-height: 1.35; }
+    .mapbox { position: relative; order: 2; flex: 1; min-height: 180px; }
+    .year { display: none; }
+    .scale { bottom: 10px; right: 12px; font-size: 11px; }
+    .hint { top: auto; bottom: 10px; left: 12px; transform: none; font-size: 12px; padding: 4px 8px; }
+    .cards { position: static; order: 3; width: auto; gap: 0; }
+    .card { background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px; }
+    .card.denscard { flex-direction: row; align-items: center; gap: 14px; }
+    .denscard .densbody { display: flex; flex-direction: column; gap: 6px; }
+    #dens { width: 46%; height: 150px; flex-shrink: 0; }
+    #pop { height: 56px; }
+    .denscard .row.top { display: none; }
+  }
+  @media (min-width: 861px) { .densbody .row, #denslbl2 { display: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Centre of population: EU-27, France, Switzerland</h1>
-  <p class="lede">The US Census Bureau tracks how America's centre of population has moved west since 1790. These charts apply the same method to Europe: the population-weighted mean centre, recomputed for every year with data, going back as far as the records allow.</p>
+<div class="scroller" id="scroller">
+  <div class="stage">
+    <nav aria-label="Regions and chapters">
+      <div class="kicker">Centre of population</div>
+      <div class="regions" id="regions"></div>
+      <div class="navnote" id="source"></div>
+    </nav>
+    <div class="main">
+      <section class="caption" aria-live="polite">
+        <div class="caphead"><span class="kicker" id="capk"></span><span class="capyear" id="capyear"></span></div>
+        <p class="captext" id="captext">Loading…</p>
+      </section>
+      <div class="mapbox" id="mapbox">
+        <svg id="map" aria-label="Map of the centre of population's path" role="img"></svg>
+        <div class="year" id="year"></div>
+        <div class="scale" id="scale"><span id="scalelbl"></span><i id="scalebar"></i></div>
+        <div class="hint" id="hint">Scroll to travel through time
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+      </div>
+      <aside class="cards">
+        <div class="card denscard">
+          <div class="row top"><span class="lbl">Where people live</span><span class="lbl" id="denslbl"></span></div>
+          <svg id="dens" role="img" aria-label="Smoothed population density contours, with the centre of population marked"></svg>
+          <div class="densbody">
+            <div class="row"><span class="val" style="font-size:15px">Where people live</span></div>
+            <span class="lbl" id="denslbl2"></span>
+            <span class="densnote">Contours hold the densest 20% … 90% of residents; the more orange, the denser. Dot: centre of population.</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row"><span class="lbl">Total population</span><span class="val" id="popval"></span></div>
+          <svg id="pop" role="img" aria-label="Total population over time"></svg>
+          <div class="axis"><span id="popa"></span><span>2025</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+<footer>
+  <div class="inner">
+    <h2>How this was made</h2>
+    <p>The centre of population is the population-weighted mean position of residents (US Census Bureau formula), computed from commune or NUTS 3 region populations for every year with data: Switzerland 1850–2025 (federal censuses, STATPOP), France 1801–2025 (SGF départements 1801–1836, INSEE communes from 1876; no regional counts for 1841–1872), EU-27 1800–2025 (Eurostat NUTS 3 from the 1990s, national totals before that, Gapminder before 1960). Where regional data are missing, national totals are spread using the nearest available regional pattern. Density contours use a Gaussian kernel on the same data. Captions decompose each shift by the countries, départements or cantons that drove it.</p>
+    <p>Static charts: <a href="centre_eu27.png">EU-27</a> · <a href="centre_france.png">France</a> · <a href="centre_switzerland.png">Switzerland</a> · <a href="centres_of_population_data.xlsx">yearly centres (xlsx)</a></p>
+    <p>Antoine Bonnet · <a href="https://antoinebon.net">antoinebon.net</a></p>
+  </div>
+</footer>
 
-  <figure>
-    <img src="centre_eu27.png" alt="Map of the EU-27 centre of population, 1800–2025, moving from St. Gallen east into Bavaria until about 1930, then back west to Lindau on Lake Constance.">
-    <figcaption>EU-27, 1800–2025. The centre drifted east for over a century as Germany and Poland grew and France stagnated, then turned back west from the 1970s. Until about 1840 it sat in Switzerland, outside today's EU.</figcaption>
-  </figure>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const RAMP = ['#3B2A20', '#52321D', '#6C3A1A', '#8A4317', '#AD4D12', '#D2590C', '#F26E14', '#FF9A4D'];
+  const C = { trail: '#EDEDEA', recent: '#FF7A1A', bg: '#111214', text: '#F4F4F2', muted: '#9EA0A7', land: '#1E2024',
+    fine: '#26282D', fine2: '#3C3F46', admin: '#33363D', borders: '#6B6E78', rivers: '#2C3846', lakes: '#15191F' };
+  const REG = [['eu', 'EU-27'], ['fr', 'France'], ['ch', 'Switzerland']];
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const isPhone = () => window.matchMedia('(max-width: 860px)').matches;
 
-  <figure>
-    <img src="centre_france.png" alt="Map of France's centre of population, 1801–2025, in the Cher département, moving north-east until the 1950s then south.">
-    <figcaption>France, 1801–2025. The opposite of the US: the centre moved north-east towards Paris and the industrial north until the 1950s, then south as the south and Atlantic coast grew.</figcaption>
-  </figure>
+  let D = null, r = 'eu', G = {}, raf = 0, lastP = -1;
 
-  <figure>
-    <img src="centre_switzerland.png" alt="Map of Switzerland's centre of population, 1850–2025, near the Napf on the Bern–Lucerne border, moving about 6 km west.">
-    <figcaption>Switzerland, 1850–2025. Barely moves: about 6 km in 175 years, near the Napf on the Bern–Lucerne border.</figcaption>
-  </figure>
+  // ---------- build static layers for a region ----------
+  function build() {
+    const R = D[r], map = $('map'), dens = $('dens'), pop = $('pop');
+    map.replaceChildren(); dens.replaceChildren(); pop.replaceChildren();
+    const layer = (L, g, fineW) => {
+      el('path', { d: L.land, fill: C.land }, g);
+      if (L.fine) el('path', { d: L.fine, fill: 'none', stroke: C.fine, 'stroke-width': fineW, 'vector-effect': 'non-scaling-stroke' }, g);
+      if (L.admin) el('path', { d: L.admin, fill: 'none', stroke: C.admin, 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }, g);
+      el('path', { d: L.lakes, fill: C.lakes }, g);
+      el('path', { d: L.rivers, fill: 'none', stroke: C.rivers, 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }, g);
+      el('path', { d: L.borders, fill: 'none', stroke: C.borders, 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }, g);
+    };
+    G.gm = el('g', {}, map); layer(R.layers.main, G.gm, 0.6);
+    G.gz = el('g', { opacity: 0 }, map); layer(R.layers.zoom, G.gz, 0.8);
+    G.places = R.places.map((pl, i) => {
+      const g = el('g', { 'data-i': i }, map);
+      return { pl, c: el('circle', { fill: C.muted }, g), t: Object.assign(el('text', { fill: C.muted }, g), { textContent: pl.n }), g };
+    });
+    const pathAttrs = (stroke, w, extra) => Object.assign({ fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }, extra || {});
+    G.dash = el('path', pathAttrs(C.trail, 3, { 'stroke-dasharray': '2 5', opacity: 0.7 }), map);
+    G.solid = el('path', pathAttrs(C.trail, 4), map);
+    G.rec = el('path', pathAttrs(C.recent, 4), map);
+    G.labels = R.labels.map((yr) => {
+      const i = R.years.indexOf(yr), g = el('g', {}, map);
+      const c = el('circle', { stroke: C.bg, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }, g);
+      const t = el('text', { fill: C.text, stroke: C.bg, 'stroke-width': 3, 'paint-order': 'stroke', 'font-weight': 500, 'vector-effect': 'non-scaling-stroke' }, g);
+      t.textContent = String(yr);
+      return { yr, x: R.x[i], y: R.y[i], g, c, t, first: yr === R.years[0] };
+    });
+    G.head = el('circle', { stroke: C.text, 'stroke-width': 2.5, 'vector-effect': 'non-scaling-stroke' }, map);
+    // density
+    G.dOutline = el('path', { d: R.density.outline, fill: C.land, stroke: C.borders, 'stroke-width': 0.8, 'vector-effect': 'non-scaling-stroke' }, dens);
+    G.dLines = RAMP.map((col, i) => el('path', { fill: col, 'fill-opacity': 0.09, stroke: col, 'stroke-width': 0.7 + i * 0.12, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }, dens));
+    G.dHead = el('circle', { stroke: C.text, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }, dens);
+    G.dSnap = null;
+    // population
+    G.pFull = el('path', { fill: 'none', stroke: C.fine2, 'stroke-width': 2 }, pop);
+    G.pPast = el('path', { fill: 'none', stroke: C.trail, 'stroke-width': 2.5 }, pop);
+    G.pRec = el('path', { fill: 'none', stroke: C.recent, 'stroke-width': 2.5 }, pop);
+    G.pDot = el('circle', { r: 4.5, stroke: C.bg, 'stroke-width': 2 }, pop);
+    // nav
+    $('source').textContent = R.source;
+    renderNav();
+    lastP = -1; draw();
+  }
 
-  <footer>
-    <p>Method: mean centre of population (US Census Bureau formula) on commune or NUTS 3 region centroids. Where regional data are missing, national totals are distributed using the nearest available regional shares; full notes under each chart.</p>
-    <p>Sources: INSEE, Swiss Federal Statistical Office, Eurostat, GISCO, Gapminder, Natural Earth. <a href="centres_of_population_data.xlsx">Download the yearly centres (xlsx)</a>.</p>
-  </footer>
-</main>
+  function renderNav() {
+    const box = $('regions'); box.replaceChildren();
+    REG.forEach(([id, name]) => {
+      const b = document.createElement('button');
+      b.className = 'region'; b.textContent = name; b.setAttribute('aria-pressed', String(id === r));
+      b.addEventListener('click', () => { if (id === r) return; r = id; window.scrollTo({ top: 0, behavior: 'auto' }); build(); });
+      box.appendChild(b);
+      if (id === r && D) {
+        const ol = document.createElement('ol'); ol.className = 'steps'; ol.id = 'steps';
+        D[r].captions.forEach((c, i) => {
+          const li = document.createElement('li'), sb = document.createElement('button');
+          sb.textContent = c.k; sb.addEventListener('click', () => jumpTo(c, i));
+          li.appendChild(sb); ol.appendChild(li);
+        });
+        box.appendChild(ol);
+      }
+    });
+  }
+
+  // ---------- scroll position <-> year ----------
+  const Z0 = 0.78, Z1 = 0.86, ZE = 0.99;
+  function progress() {
+    const sc = $('scroller'), max = sc.offsetHeight - window.innerHeight;
+    return Math.max(0, Math.min(1, (window.scrollY - sc.offsetTop) / max));
+  }
+  function jumpTo(c, i) {
+    const R = D[r], y0 = R.years[0];
+    const p = c.zoom ? Z1 + 0.01 : Math.max(0, (Math.max(c.s, y0) - y0) / (2020 - y0) * Z0 + (i ? 0.005 : 0));
+    const sc = $('scroller'), max = sc.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: sc.offsetTop + p * max, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  // ---------- per-frame drawing ----------
+  function draw() {
+    raf = 0; if (!D) return;
+    const p = progress(); if (Math.abs(p - lastP) < 1e-5 && lastP >= 0) return; lastP = p;
+    const R = D[r], Y = R.years, X = R.x, YY = R.y, P = R.pop, y0 = Y[0];
+    let year, e;
+    if (p < Z0) { year = y0 + (2020 - y0) * p / Z0; e = 0; }
+    else if (p < Z1) { year = 2020; e = (p - Z0) / (Z1 - Z0); }
+    else { year = 2020 + 5 * Math.min(1, (p - Z1) / (ZE - Z1)); e = 1; }
+    e = e * e * (3 - 2 * e);
+    const at = (yr) => { let i = 0; while (i < Y.length - 2 && Y[i + 1] < yr) i++; const t = Math.max(0, Math.min(1, (yr - Y[i]) / (Y[i + 1] - Y[i]))); return [X[i] + (X[i + 1] - X[i]) * t, YY[i] + (YY[i + 1] - YY[i]) * t, P[i] + (P[i + 1] - P[i]) * t]; };
+    const cur = at(year), recent = year >= 2020, col = recent ? C.recent : C.trail;
+
+    // map viewBox: main extent -> zoom extent
+    const map = $('map'), MW = map.clientWidth || 800, MH = map.clientHeight || 600;
+    const m = R.layers.main.ext, z = R.layers.zoom.ext;
+    const fitw = (ex) => Math.max(ex[1] - ex[0], (ex[3] - ex[2]) * MW / MH) * 1.06;
+    const wm = fitw(m), wz = fitw(z), w = Math.exp(Math.log(wm) + (Math.log(wz) - Math.log(wm)) * e);
+    // on desktop keep the path clear of the right-hand cards and bottom caption
+    const phone = isPhone();
+    const ox = phone ? 0 : 0.12 * w, oy = phone ? 0 : -0.08 * w * MH / MW;
+    const cx = ((m[0] + m[1]) / 2) * (1 - e) + ((z[0] + z[1]) / 2) * e + ox;
+    const cy = ((m[2] + m[3]) / 2) * (1 - e) + ((z[2] + z[3]) / 2) * e + oy;
+    const h = w * MH / MW, k = w / MW;
+    map.setAttribute('viewBox', `${cx - w / 2} ${-(cy + h / 2)} ${w} ${h}`);
+    G.gm.setAttribute('opacity', 1 - e); G.gz.setAttribute('opacity', e);
+
+    // trail
+    const pts = []; for (let i = 0; i < Y.length; i++) if (Y[i] <= year) pts.push([Y[i], X[i], YY[i]]);
+    if (pts.length && pts[pts.length - 1][0] < year) pts.push([year, cur[0], cur[1]]);
+    let solid = '', dash = '', rec = ''; const gaps = R.gaps || [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], seg = `M${a[1]} ${-a[2]}L${b[1]} ${-b[2]}`;
+      if (a[0] >= 2020) rec += seg; else if (gaps.some((g) => a[0] >= g[0] && b[0] <= g[1])) dash += seg; else solid += seg;
+    }
+    G.solid.setAttribute('d', solid); G.dash.setAttribute('d', dash); G.rec.setAttribute('d', rec);
+    const fs = (phone ? 12 : 13) * k;
+    G.labels.forEach((L) => {
+      const show = L.yr <= year; L.g.style.display = show ? '' : 'none'; if (!show) return;
+      L.c.setAttribute('cx', L.x); L.c.setAttribute('cy', -L.y); L.c.setAttribute('r', 4.5 * k); L.c.setAttribute('fill', L.yr >= 2020 ? C.recent : C.trail);
+      L.t.setAttribute('x', L.x + (L.first ? -9 : 9) * k); L.t.setAttribute('y', -L.y + 4.5 * k);
+      L.t.setAttribute('text-anchor', L.first ? 'end' : 'start'); L.t.setAttribute('font-size', fs);
+    });
+    G.places.forEach((Q, i) => {
+      const show = !phone || i % 2 === 0; Q.g.style.display = show ? '' : 'none'; if (!show) return;
+      Q.c.setAttribute('cx', Q.pl.x); Q.c.setAttribute('cy', -Q.pl.y); Q.c.setAttribute('r', 2.2 * k);
+      Q.t.setAttribute('x', Q.pl.x + 6 * k); Q.t.setAttribute('y', -Q.pl.y + 4 * k); Q.t.setAttribute('font-size', (phone ? 11 : 11.5) * k);
+    });
+    G.head.setAttribute('cx', cur[0]); G.head.setAttribute('cy', -cur[1]); G.head.setAttribute('r', 7 * k); G.head.setAttribute('fill', col);
+
+    // scale bar
+    const target = (phone ? 90 : 110) * k, pw = Math.pow(10, Math.floor(Math.log10(target)));
+    const nice = [1, 2, 5, 10].map((f) => f * pw).filter((v) => v <= target).pop();
+    $('scalebar').style.width = Math.round(nice / k) + 'px';
+    $('scalelbl').textContent = nice >= 1 ? `${nice} km` : `${Math.round(nice * 1000)} m`;
+
+    // caption
+    const caps = R.captions; let ci = 0;
+    if (p >= Z0) ci = caps.length - 1; else caps.forEach((c, i) => { if (!c.zoom && c.s <= year) ci = i; });
+    if (G.ci !== ci) {
+      G.ci = ci; const c = caps[ci], hi = c.t.indexOf(c.hl), t = $('captext');
+      $('capk').textContent = c.k; t.replaceChildren();
+      if (hi >= 0) { t.append(c.t.slice(0, hi)); const mk = document.createElement('mark'); mk.textContent = c.hl; t.append(mk, c.t.slice(hi + c.hl.length)); }
+      else t.textContent = c.t;
+      document.querySelectorAll('#steps button').forEach((b, i) => b.toggleAttribute('aria-current', false) || (i === ci && b.setAttribute('aria-current', 'step')));
+    }
+    const ys = String(Math.floor(year));
+    $('year').textContent = ys; $('year').style.color = col; $('capyear').textContent = ys; $('capyear').style.color = col;
+    $('hint').style.opacity = p < 0.02 ? 1 : 0;
+
+    // density panel
+    const dens = $('dens'), DW = dens.clientWidth || 264, DH = dens.clientHeight || 230, DN = R.density, ex = DN.ext;
+    const sc = Math.min(DW / (ex[1] - ex[0]), DH / (ex[3] - ex[2])), vw = DW / sc, vh = DH / sc, ecx = (ex[0] + ex[1]) / 2, ecy = (ex[2] + ex[3]) / 2;
+    dens.setAttribute('viewBox', `${ecx - vw / 2} ${-(ecy + vh / 2)} ${vw} ${vh}`);
+    let snap = DN.snaps[0]; DN.snaps.forEach((s) => { if (s.y <= year + 0.001) snap = s; });
+    if (G.dSnap !== snap) { G.dSnap = snap; G.dLines.forEach((pth, i) => pth.setAttribute('d', snap.p[i] || '')); }
+    G.dHead.setAttribute('cx', cur[0]); G.dHead.setAttribute('cy', -cur[1]); G.dHead.setAttribute('r', 4.5 / sc); G.dHead.setAttribute('fill', col);
+    $('denslbl').textContent = $('denslbl2').textContent = `Smoothed density, ${snap.y}`;
+
+    // population chart
+    const pop = $('pop'), CW = pop.clientWidth || 264, CH = pop.clientHeight || 90;
+    pop.setAttribute('viewBox', `0 0 ${CW} ${CH}`);
+    const d0 = y0 + (2015 - y0) * e, d1 = 2025;
+    const inDom = Y.map((yr, i) => [yr, P[i]]).filter((q) => q[0] >= Math.floor(d0) - 10);
+    const vis = inDom.filter((q) => q[0] >= d0 - 0.001);
+    const lo = Math.min(...vis.map((q) => q[1])), hiP = Math.max(...vis.map((q) => q[1]));
+    const pad = (hiP - lo) * 0.12 || hiP * 0.01;
+    const sx = (yr) => ((yr - d0) / (d1 - d0)) * CW, sy = (v) => CH - 6 - ((v - (lo - pad)) / ((hiP + pad) - (lo - pad))) * (CH - 12);
+    const line = (arr) => arr.map((q, i) => (i ? 'L' : 'M') + sx(q[0]).toFixed(1) + ' ' + sy(q[1]).toFixed(1)).join('');
+    const past = inDom.filter((q) => q[0] <= Math.min(year, 2020)); if (year < 2020) past.push([year, cur[2]]);
+    const rc = year > 2020 ? inDom.filter((q) => q[0] >= 2020 && q[0] <= year).concat([[year, cur[2]]]) : [];
+    G.pFull.setAttribute('d', line(inDom)); G.pPast.setAttribute('d', line(past)); G.pRec.setAttribute('d', line(rc));
+    G.pDot.setAttribute('cx', sx(year)); G.pDot.setAttribute('cy', sy(cur[2])); G.pDot.setAttribute('fill', col);
+    $('popval').textContent = (cur[2] >= 1e8 ? (cur[2] / 1e6).toFixed(1) : (cur[2] / 1e6).toFixed(2)) + ' million';
+    $('popa').textContent = String(Math.round(d0));
+  }
+
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', () => { lastP = -1; schedule(); });
+
+  fetch('data.json').then((res) => res.json()).then((data) => { D = data; build(); })
+    .catch(() => { $('captext').textContent = 'The data could not be loaded. Please reload the page.'; });
+})();
+</script>
 </body>
 </html>
