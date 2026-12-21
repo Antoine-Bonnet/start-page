@@ -106,8 +106,29 @@ function paint(model, color) {
   return orig;
 }
 
+/* ---------- once found, the jet leaves the poster and comes to the middle of the screen ---------- */
+function detach() {
+  const r = stage.root;
+  r.updateWorldMatrix(true, false);
+  r.matrixAutoUpdate = true;
+  camera.attach(r);                               // keeps its on-screen place as the starting point
+  const pl = stage.jet.place;
+  const d = 1000, h = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), w = h * camera.aspect;
+  const size = Math.min(w * 0.82, h * 0.42);
+  stage.from = { p: r.position.clone(), q: r.quaternion.clone(), s: r.scale.x };
+  stage.to = { p: new THREE.Vector3(0, h * 0.17, -d), q: new THREE.Quaternion(), s: size / Math.max(pl.w, pl.h) };
+  stage.detached = true; S.frozen = false;
+}
+function settle(k) {
+  const r = stage.root, a = stage.from, b = stage.to;
+  r.position.lerpVectors(a.p, b.p, k);
+  r.quaternion.slerpQuaternions(a.q, b.q, k);
+  r.scale.setScalar(a.s + (b.s - a.s) * k);
+}
+
 /* ---------- events from the tracker ---------- */
 async function onFound(idx) {
+  if (S.busy && stage && stage.detached) return;   // already floating in front of the camera
   if (S.busy && S.idx === idx && S.frozen) {     // came back to the same jet: re-attach to the poster
     reattach(idx); return;
   }
@@ -130,7 +151,7 @@ async function onFound(idx) {
 }
 
 function onLost(idx) {
-  if (!S.busy || S.idx !== idx || !stage || S.step >= 8) return;
+  if (!S.busy || S.idx !== idx || !stage || stage.detached || S.step >= 8) return;
   // keep the jet where it was: move it from the anchor to world space
   stage.root.updateWorldMatrix(true, false);
   const m = stage.root.matrixWorld.clone();
@@ -246,6 +267,8 @@ function tick() {
     if (S.step === 2) {                               // jet lifts off in poster colours and loops
       outline.material.opacity = Math.max(0, 1 - el / 0.6);
       pose.visible = true;
+      if (!stage.detached) detach();
+      settle(ease(clamp01(el / 1.1)));
       const lift = ease(clamp01(el / 0.8));
       pose.position.z = 0.02 + 0.25 * lift;
       pose.scale.setScalar(0.9 + 0.1 * lift);
