@@ -36,19 +36,24 @@
 <div id="scanUI" class="scan" hidden>
   <div class="reticle"></div>
   <div class="scanline"></div>
-  <div class="hint"><b>Vise un avion de l’affiche</b><span>Approche-toi jusqu’à ce qu’une seule silhouette remplisse le cadre.</span></div>
+  <div class="hint"><b id="hintB">Vise un avion de l’affiche</b><span>Garde-le dans le cadre : sa silhouette se dessine, puis il est sélectionné.</span></div>
 </div>
 
 <div id="toast" class="toast" hidden></div>
 
-<section id="sheet" class="sheet" hidden>
-  <div id="sheetBody"></div>
-  <div class="sheet-foot">
-    <div id="dots" class="dots"></div>
-    <button id="next" class="btn primary">SUIVANT</button>
+<div id="view" hidden></div>
+
+<section id="quiz" hidden>
+  <div class="qtop"><img id="qsil" class="qsil" alt="Silhouette de l’avion à deviner"></div>
+  <div class="qbottom">
+    <div class="kicker">QUEL EST CET AVION ? · UN SEUL ESSAI</div>
+    <div id="qopts" class="quiz"></div>
+    <div id="qscore" class="kicker" style="text-align:right"></div>
   </div>
 </section>
 
-<script type="module" src="app.js?v=3"></script>
+<div id="story" hidden></div>
+
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

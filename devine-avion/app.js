@@ -4,84 +4,172 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MindARThree } from 'mindar-image-three';
 
 const $ = (id) => document.getElementById(id);
-const DATA = await (await fetch('data.json')).json();
+const DATA = await (await fetch('data.json?v=4')).json();
 const JETS = DATA.jets;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DWELL = 1.6;                      // seconds to hold a jet in view before it is selected
 
 /* ---------- orientation maths ----------
-   Each model is put in a common frame: nose +X, left wing +Y, up +Z (matrix M, centre c).
-   A "view" R maps that frame to the screen (x right, y down, depth into the page),
-   exactly as the poster renderer did. three.js / MindAR use y up and z out of the page,
-   so the pose to apply is D·R with D = diag(1,-1,-1). */
+   Every model is put in a common frame: nose +X, left wing +Y, up +Z.
+   A view R maps it to the screen (x right, y down, depth into the page) as on the poster;
+   three.js uses y up / z toward the viewer, so the pose is D·R with D = diag(1,-1,-1). */
 const m3 = (r) => new THREE.Matrix4().set(r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, 0, 0, 0, 1);
 const D = m3([1, 0, 0, 0, -1, 0, 0, 0, -1]);
-const qOf = (r) => new THREE.Quaternion().setFromRotationMatrix(D.clone().multiply(m3(r)));
-const SIDE = [1, 0, 0, 0, 0, -1, 0, 1, 0];          // side view, nose right
-const TOP = [0, 1, 0, 1, 0, 0, 0, 0, -1];           // from above, nose down
-const BOTTOM = [0, 1, 0, -1, 0, 0, 0, 0, 1];        // from below, nose up
-const SIDEB = [-1, 0, 0, 0, 0, -1, 0, -1, 0];       // other side, nose left
-const KEYS = [BOTTOM, SIDE, TOP, SIDEB, BOTTOM].map(r => new THREE.Matrix4().multiplyMatrices(D, m3(r)));
-const KQ = KEYS.map(m => new THREE.Quaternion().setFromRotationMatrix(m));
-// u in [0,4): 0 below, 1 side, 2 above, 3 other side, 4 below again (a full loop)
-function loopQuat(u) {
+const VIEWS = [
+  [0, 1, 0, -1, 0, 0, 0, 0, 1],   // from below, nose up
+  [1, 0, 0, 0, 0, -1, 0, 1, 0],   // side, nose right
+  [0, 1, 0, 1, 0, 0, 0, 0, -1],   // from above, nose down
+  [-1, 0, 0, 0, 0, -1, 0, -1, 0], // other side, nose left
+  [0, 1, 0, -1, 0, 0, 0, 0, 1]];  // below again
+const KQ = VIEWS.map(r => new THREE.Quaternion().setFromRotationMatrix(D.clone().multiply(m3(r))));
+function loopQuat(u) {             // u: 0 below · 1 side · 2 above · 3 other side · 4 below
   u = ((u % 4) + 4) % 4; const i = Math.floor(u), f = u - i;
   return KQ[i].clone().slerp(KQ[i + 1], f);
 }
-const posterU = (t) => 2 * t;           // poster rows went from below (t=0) to above (t=1)
+const posterU = (t) => 2 * t;
 const rollQ = (deg) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(deg));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/* ---------- AR setup ---------- */
-let mind, renderer, scene, camera;
-const anchors = [];
-const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const modelCache = new Map();
+// fixed pose of each scrolling slide: name · performance (3rd poster row) · combat
+const SLIDE_Q = [loopQuat(1.12), loopQuat(posterU(0.72 * 2 / 7)), loopQuat(1.6)];
+
+/* ---------- modes ---------- */
+// 'idle' → 'scan' → 'quiz' → 'intro' → 'story' → 'flyby' → 'scan'
+const S = { mode: 'idle', cand: -1, t0: 0, idx: -1, good: false };
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1800); }
+
+/* ---------- AR: scanning the poster ---------- */
+let mind, arRenderer, arScene, arCamera, processing = true;
+const anchors = [], outlines = [];
 const texLoader = new THREE.TextureLoader();
+
+function outlineMaterial(jet) {
+  const pl = jet.place;
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { map: { value: texLoader.load(`outline/${jet.key}.png`) }, p: { value: 0 }, vert: { value: pl.oh > pl.ow ? 1 : 0 }, a: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D map; uniform float p, vert, a; varying vec2 vUv;
+      void main(){
+        vec4 c = texture2D(map, vUv);
+        float s = mix(vUv.x, 1.0 - vUv.y, vert);          // sweeps along the long side, nose end first
+        float drawn = smoothstep(p, p - 0.02, s);
+        float edge = smoothstep(0.06, 0.0, abs(s - p)) * step(0.001, p) * step(p, 0.999);
+        gl_FragColor = vec4(c.rgb + edge * 0.8, c.a * max(drawn, edge * c.a) * a);
+      }`
+  });
+}
 
 async function startAR() {
   mind = new MindARThree({
     container: $('ar'), imageTargetSrc: 'targets.mind', maxTrack: 1,
     uiLoading: 'no', uiScanning: 'no', uiError: 'yes',
-    filterMinCF: 0.0001, filterBeta: 0.001, warmupTolerance: 3, missTolerance: 12
+    filterMinCF: 0.0001, filterBeta: 0.001, warmupTolerance: 3, missTolerance: 8
   });
-  ({ renderer, scene, camera } = mind);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  scene.add(new THREE.HemisphereLight(0xf4f0e6, 0x223044, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-1, 2, 3); scene.add(sun);
-  scene.add(camera);
+  ({ renderer: arRenderer, scene: arScene, camera: arCamera } = mind);
   JETS.forEach((jet, idx) => {
-    const a = mind.addAnchor(idx);
+    const a = mind.addAnchor(idx), pl = jet.place;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(pl.ow, pl.oh), outlineMaterial(jet));
+    m.position.set(pl.cx, pl.cy, 0.002);
+    a.group.add(m); outlines.push(m);
     a.onTargetFound = () => onFound(idx);
     a.onTargetLost = () => onLost(idx);
     anchors.push(a);
   });
   await mind.start();
-  renderer.setAnimationLoop(tick);
+  arRenderer.setAnimationLoop(tick);
 }
 
-/* ---------- the stage: one jet at a time ---------- */
-const S = { idx: -1, step: 0, t0: 0, busy: false, frozen: false };
-let stage = null;   // { root, pose, scaled, outline, model, colorMats, origMats, burner }
+function onFound(idx) {
+  if (S.mode !== 'scan') return;
+  S.cand = idx; S.t0 = performance.now();
+  const jet = JETS[idx], col = DATA.countries[jet.country];
+  $('chip').hidden = false; $('chip').textContent = `${col.name.toUpperCase()} · N°${(idx % 8) + 1}`; $('chip').style.background = col.color;
+  $('hintB').textContent = 'Ne bouge plus…';
+  loadModel(jet.key).catch(() => { });                 // warm the cache while the outline draws
+}
+function onLost(idx) {
+  if (S.mode !== 'scan' || S.cand !== idx) return;
+  S.cand = -1; outlines[idx].material.uniforms.p.value = 0;
+  $('chip').hidden = true; $('hintB').textContent = 'Vise un avion de l’affiche';
+}
 
-function makeStage(idx) {
-  const jet = JETS[idx], pl = jet.place, o = jet.orient;
-  const root = new THREE.Group();                // lives on the anchor (or frozen in world space)
-  root.position.set(pl.cx, pl.cy, 0);
-  const outline = new THREE.Mesh(new THREE.PlaneGeometry(pl.ow, pl.oh),
-    new THREE.MeshBasicMaterial({ map: texLoader.load(`outline/${jet.key}.png`), transparent: true, depthWrite: false, opacity: 0 }));
-  outline.position.z = 0.002;
-  root.add(outline);
-  const pose = new THREE.Group(); pose.position.z = 0.02; root.add(pose);
-  const scaled = new THREE.Group(); pose.add(scaled);
-  const s = (Math.max(pl.w, pl.h) * 0.95) / Math.max(o.L, o.span);
-  scaled.scale.setScalar(s);
-  const fix = new THREE.Group();                 // glTF -> common frame (M, then centre)
-  fix.matrixAutoUpdate = false;
-  fix.matrix.copy(m3(o.M)).setPosition(new THREE.Vector3(-o.c[0], -o.c[1], -o.c[2]));
-  scaled.add(fix);
-  const burner = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb347, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
-  burner.position.set(-o.L * 0.5, 0, 0); burner.scale.setScalar(o.span * 0.35); scaled.add(burner);
-  pose.visible = false;
-  return { root, pose, scaled, fix, outline, burner, jet, s };
+function setScanning(on) {
+  S.mode = on ? 'scan' : S.mode; S.cand = -1;
+  outlines.forEach(o => o.material.uniforms.p.value = 0);
+  $('ar').style.visibility = on ? 'visible' : 'hidden';
+  $('scanUI').hidden = !on;
+  if (on) { $('chip').hidden = true; $('hintB').textContent = 'Vise un avion de l’affiche'; }
+  try {
+    const v = mind.video;                            // camera only while scanning
+    v.srcObject && v.srcObject.getVideoTracks().forEach(t => t.enabled = on);
+    if (on) v.play().catch(() => { });
+    if (on && !processing) mind.controller.processVideo(v);
+    if (!on && processing) mind.controller.stopProcessVideo();
+    processing = on;
+  } catch (e) { }
+}
+
+/* ---------- quiz: no camera, only the static shape and six look-alikes ---------- */
+let score = { ok: 0, n: 0 };
+try { score = JSON.parse(localStorage.getItem('devine-score')) || score; } catch (e) { }
+const saveScore = () => { try { localStorage.setItem('devine-score', JSON.stringify(score)); } catch (e) { } };
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; }
+
+function select(idx) {
+  S.idx = idx; S.mode = 'quiz';
+  setScanning(false);
+  const j = JETS[idx], opts = shuffle([j.quiz.answer, ...j.quiz.decoys]);
+  $('qsil').src = `sil/${j.key}.png`;
+  $('qsil').className = 'qsil';
+  $('qopts').innerHTML = opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('');
+  $('qscore').textContent = `SCORE ${score.ok}/${score.n}`;
+  $('quiz').hidden = false;
+  $('qopts').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const good = opts[+b.dataset.i] === j.quiz.answer;
+    score.n++; if (good) score.ok++; saveScore(); S.good = good;
+    $('qopts').querySelectorAll('.opt').forEach(x => {
+      x.disabled = true;
+      if (opts[+x.dataset.i] === j.quiz.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong');
+    });
+    $('qscore').textContent = `SCORE ${score.ok}/${score.n}`;
+    toast(good ? 'Bien vu, pilote !' : 'Raté ! La bonne réponse est en vert.');
+    setTimeout(() => startIntro(), good ? 1300 : 2400);
+  });
+  loadModel(j.key).then(m => prepareViewer(j, m)).catch(() => toast('Modèle indisponible'));
+}
+
+/* ---------- the 3D viewer (no camera) ---------- */
+const vRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+vRenderer.outputColorSpace = THREE.SRGBColorSpace;
+vRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+$('view').appendChild(vRenderer.domElement);
+const vScene = new THREE.Scene();
+const vCam = new THREE.PerspectiveCamera(32, 1, 0.05, 200);
+vScene.add(new THREE.HemisphereLight(0xf4f0e6, 0x223044, 1.7));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(-2, 4, 5); vScene.add(sun);
+const pivot = new THREE.Group(); vScene.add(pivot);
+const SIZE = 2.4;                    // longest dimension of the jet in the viewer
+let V = null;                        // { jet, holder, model, orig, flat, burner }
+
+function resizeViewer() {
+  const w = innerWidth, h = innerHeight;
+  vRenderer.setSize(w, h); vCam.aspect = w / h;
+  const t = Math.tan(THREE.MathUtils.degToRad(vCam.fov / 2));
+  const dist = Math.max(SIZE / 0.86 / (2 * t * vCam.aspect), SIZE / 0.5 / (2 * t));
+  vCam.position.set(0, 0, dist); vCam.lookAt(0, 0, 0); vCam.updateProjectionMatrix();
+  pivot.userData.home = new THREE.Vector3(0, dist * t * 0.36, 0);   // upper part of the screen, above the text
+}
+addEventListener('resize', resizeViewer); resizeViewer();
+
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const modelCache = new Map();
+async function loadModel(key) {
+  if (!modelCache.has(key)) modelCache.set(key, loader.loadAsync(`models/${key}.glb`));
+  return (await modelCache.get(key)).scene.clone(true);
 }
 
 let _glow;
@@ -94,238 +182,128 @@ function glowTex() {
   return (_glow = new THREE.CanvasTexture(c));
 }
 
-async function loadModel(key) {
-  if (!modelCache.has(key)) modelCache.set(key, loader.loadAsync(`models/${key}.glb`));
-  const gltf = await modelCache.get(key);
-  return gltf.scene.clone(true);
+function prepareViewer(jet, model) {
+  if (S.idx !== JETS.indexOf(jet)) return;
+  pivot.clear();
+  const o = jet.orient, col = DATA.countries[jet.country];
+  const scaled = new THREE.Group(); scaled.scale.setScalar(SIZE / Math.max(o.L, o.span));
+  const fix = new THREE.Group(); fix.matrixAutoUpdate = false;
+  fix.matrix.copy(m3(o.M)).setPosition(new THREE.Vector3(-o.c[0], -o.c[1], -o.c[2]));
+  scaled.add(fix); fix.add(model); pivot.add(scaled);
+  const orig = [], flat = [], mat = new THREE.MeshStandardMaterial({ color: col.color, roughness: 0.55, metalness: 0.2 });
+  model.traverse(n => { if (n.isMesh) { orig.push([n, n.material]); n.material = mat; flat.push([n, mat]); } });
+  const burner = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb347, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+  burner.position.set(-o.L * 0.5, 0, 0); burner.scale.setScalar(o.span * 0.35); scaled.add(burner);
+  V = { jet, model, orig, flat, burner, real: false };
+  pivot.visible = false;
+}
+const realColours = (on) => { if (!V || V.real === on) return; (on ? V.orig : V.flat).forEach(([n, m]) => n.material = m); V.real = on; };
+
+/* ---------- after the quiz: loop in poster colour, real colours, then the scrolling story ---------- */
+function startIntro() {
+  if (!V) { setTimeout(startIntro, 200); return; }
+  S.mode = 'intro'; S.t0 = performance.now();
+  $('view').hidden = false; pivot.visible = true; realColours(false);
+  $('qsil').classList.add('fade');
+  $('quiz').classList.add('leaving');
+  setTimeout(() => { $('quiz').hidden = true; $('quiz').classList.remove('leaving'); }, 500);
 }
 
-function paint(model, color) {
-  const orig = [], flat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.25 });
-  model.traverse(n => { if (n.isMesh) { orig.push([n, n.material]); n.material = flat; } });
-  return orig;
-}
-
-/* ---------- once found, the jet leaves the poster and comes to the middle of the screen ---------- */
-function detach() {
-  const r = stage.root;
-  r.updateWorldMatrix(true, false);
-  r.matrixAutoUpdate = true;
-  camera.attach(r);                               // keeps its on-screen place as the starting point
-  const pl = stage.jet.place;
-  const d = 1000, h = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), w = h * camera.aspect;
-  const size = Math.min(w * 0.82, h * 0.42);
-  stage.from = { p: r.position.clone(), q: r.quaternion.clone(), s: r.scale.x };
-  stage.to = { p: new THREE.Vector3(0, h * 0.17, -d), q: new THREE.Quaternion(), s: size / Math.max(pl.w, pl.h) };
-  stage.detached = true; S.frozen = false;
-}
-function settle(k) {
-  const r = stage.root, a = stage.from, b = stage.to;
-  r.position.lerpVectors(a.p, b.p, k);
-  r.quaternion.slerpQuaternions(a.q, b.q, k);
-  r.scale.setScalar(a.s + (b.s - a.s) * k);
-}
-
-/* ---------- events from the tracker ---------- */
-async function onFound(idx) {
-  if (S.busy && stage && stage.detached) return;   // already floating in front of the camera
-  if (S.busy && S.idx === idx && S.frozen) {     // came back to the same jet: re-attach to the poster
-    reattach(idx); return;
-  }
-  if (S.busy) return;                            // already showing another jet
-  S.busy = true; S.idx = idx; S.frozen = false; S.answered = false; S.good = false;
-  const jet = JETS[idx], col = DATA.countries[jet.country];
-  $('scanUI').hidden = true;
-  $('chip').hidden = false; $('chip').textContent = `${col.name.toUpperCase()} · N°${(idx % 8) + 1}`;
-  $('chip').style.background = col.color;
-  toast('Avion repéré !');
-  stage = makeStage(idx);
-  anchors[idx].group.add(stage.root);
-  go(1);
-  try {
-    const model = await loadModel(jet.key);
-    stage.model = model; stage.orig = paint(model, col.color);
-    stage.flat = []; model.traverse(n => { if (n.isMesh) stage.flat.push([n, n.material]); });
-    stage.fix.add(model);
-  } catch (e) { toast('Modèle indisponible'); }
-}
-
-function onLost(idx) {
-  if (!S.busy || S.idx !== idx || !stage || stage.detached || S.step >= 8) return;
-  // keep the jet where it was: move it from the anchor to world space
-  stage.root.updateWorldMatrix(true, false);
-  const m = stage.root.matrixWorld.clone();
-  scene.add(stage.root);
-  stage.root.matrixAutoUpdate = false; stage.root.matrix.copy(m);
-  S.frozen = true;
-}
-function reattach(idx) {
-  stage.root.matrixAutoUpdate = true;
-  const pl = JETS[idx].place; stage.root.position.set(pl.cx, pl.cy, 0); stage.root.quaternion.identity(); stage.root.scale.setScalar(1);
-  anchors[idx].group.add(stage.root); S.frozen = false;
-}
-
-/* ---------- the story, step by step ---------- */
-// 1 outline · 2 loop in poster colour · 3 quiz · 4 reveal name · 5 performance · 6 barrel roll · 7 combat · 8 fly-by
-const STEPS = 7;
-function go(step) {
-  S.step = step; S.t0 = performance.now();
-  const jet = JETS[S.idx];
-  if (step === 1 || step === 2) hideSheet();
-  if (step === 3) showQuiz(jet);
-  if (step === 4) { reveal(); showSheet(nameHTML(jet)); }
-  if (step === 5) showSheet(perfHTML(jet));
-  if (step === 6) showSheet(rollHTML(jet));
-  if (step === 7) showSheet(combatHTML(jet), true);
-  if (step === 8) { hideSheet(); startFlyby(); }
-}
-$('next').onclick = () => { if (S.step >= 4 && S.step < 7) go(S.step + 1); };
-
-function showSheet(html, last = false) {
-  $('sheetBody').innerHTML = html;
-  $('dots').innerHTML = Array.from({ length: STEPS - 1 }, (_, i) => `<i class="${i < S.step - 1 ? 'on' : ''}"></i>`).join('');
-  $('next').hidden = last;
-  $('sheet').hidden = false;
-  const again = $('again'); if (again) again.onclick = () => go(8);
-  const replay = $('replay'); if (replay) replay.onclick = () => { unreveal(); go(2); };
-}
-function reveal() { if (stage && stage.orig && !stage.real) { stage.orig.forEach(([n, m]) => n.material = m); stage.real = true; } }
-function unreveal() { if (stage && stage.real) { stage.flat.forEach(([n, m]) => n.material = m); stage.real = false; } }
-
-/* ---------- the quiz: 6 look-alikes, one try ---------- */
-let score = { ok: 0, n: 0 };
-try { score = JSON.parse(localStorage.getItem('devine-score')) || score; } catch (e) { }
-const saveScore = () => { try { localStorage.setItem('devine-score', JSON.stringify(score)); } catch (e) { } };
-function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; }
-function showQuiz(j) {
-  const opts = shuffle([j.quiz.answer, ...j.quiz.decoys]);
-  $('sheetBody').innerHTML = `<div class="kicker">QUEL EST CET AVION ? · UN SEUL ESSAI</div>
-    <div class="quiz">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
-    <div class="kicker" style="text-align:right">SCORE ${score.ok}/${score.n}</div>`;
-  $('dots').innerHTML = ''; $('next').hidden = true; $('sheet').hidden = false;
-  $('sheetBody').querySelectorAll('.opt').forEach(b => b.onclick = () => {
-    const pick = opts[+b.dataset.i], good = pick === j.quiz.answer;
-    if (!S.answered) { score.n++; if (good) score.ok++; saveScore(); }
-    S.answered = true; S.good = good;
-    $('sheetBody').querySelectorAll('.opt').forEach(x => {
-      x.disabled = true;
-      const o = opts[+x.dataset.i];
-      if (o === j.quiz.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong');
-    });
-    toast(good ? 'Bien vu, pilote !' : 'Raté !');
-    setTimeout(() => go(4), 1600);
-  });
-}
-
-function hideSheet() { $('sheet').hidden = true; }
-
-const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function nameHTML(j) {
+function buildStory(j) {
+  const c = (k, v, s) => `<div class="card"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;
   const verdict = S.good ? '<span class="ok">✓ TROUVÉ</span>' : '<span class="ko">✗ RATÉ</span>';
-  return `<div class="kicker">C’ÉTAIT… ${verdict} · SCORE ${score.ok}/${score.n}</div><div class="name">${esc(j.name.toUpperCase())}</div>
-  <div class="sub">${esc(j.maker)}</div><div class="subi">Premier vol en ${j.first} · ${esc(j.role)}</div>`;
-}
-function perfHTML(j) {
-  const c = (k, v, s, d) => `<div class="card" style="animation-delay:${d}s"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;
-  return `<div class="kicker">PERFORMANCES</div><div class="grid">
-    ${c('VITESSE MAX', j.speed, j.speedSub, .2)}${c('EMPORT', j.payload, j.payloadSub, .35)}
-    ${c('CANON', j.gun, j.gunSub, .5)}${c('EMPREINTE RADAR', j.rcs, 'estimation non officielle', .65)}</div>
-    <div class="card" style="animation-delay:.8s"><div class="k">VU PAR UN RADAR, IL RESSEMBLE À…</div>
-    <div class="gauge"><i style="left:calc(${(j.rcsLog * 100).toFixed(1)}% - 2px)"></i></div>
-    <div class="gl"><span>un insecte (furtif)</span><span>un gros avion</span></div></div>`;
-}
-function rollHTML(j) {
-  return `<div class="kicker">VOLTIGE</div><div class="h2">Tonneau barriqué</div>
-  <p class="p">Il roule sur lui-même en décrivant une spirale, comme s’il volait à l’intérieur d’un tonneau. Les pilotes s’en servent pour faire dépasser un poursuivant.</p>`;
-}
-function combatHTML(j) {
   const tl = j.conflicts.length ? j.conflicts.map(([y, n]) => `<div><b>${esc(y)}</b><span>${esc(n)}</span></div>`).join('')
     : '<div><span>Jamais engagé au combat.</span></div>';
-  return `<div class="kicker">AU COMBAT</div><div class="tl">${tl}</div>
-  <div class="loss"><div class="row"><div><div class="k kicker">CONSTRUITS</div><div class="big">${esc(j.built)}</div></div></div>
-  <p class="p" style="font-size:16px">${esc(j.lossText)}</p></div>
-  <div class="btns"><button id="again" class="btn primary" style="flex:1">SCANNER UN AUTRE AVION</button><button id="replay" class="btn ghost">REVOIR</button></div>`;
+  $('story').innerHTML = `
+  <section class="slide"><div class="body">
+    <div class="kicker">C’ÉTAIT… ${verdict} · SCORE ${score.ok}/${score.n}</div>
+    <div class="name">${esc(j.name.toUpperCase())}</div>
+    <div class="sub">${esc(j.maker)}</div><div class="subi">Premier vol en ${j.first} · ${esc(j.role)}</div>
+    <div class="more">▼ fais défiler</div></div></section>
+  <section class="slide"><div class="body">
+    <div class="kicker">PERFORMANCES</div><div class="grid">
+    ${c('VITESSE MAX', j.speed, j.speedSub)}${c('EMPORT', j.payload, j.payloadSub)}
+    ${c('CANON', j.gun, j.gunSub)}${c('EMPREINTE RADAR', j.rcs, 'estimation non officielle')}</div>
+    <div class="card"><div class="k">VU PAR UN RADAR, IL RESSEMBLE À…</div>
+    <div class="gauge"><i style="left:calc(${(j.rcsLog * 100).toFixed(1)}% - 2px)"></i></div>
+    <div class="gl"><span>un insecte (furtif)</span><span>un gros avion</span></div></div></div></section>
+  <section class="slide"><div class="body">
+    <div class="kicker">AU COMBAT</div><div class="tl">${tl}</div>
+    <div class="loss"><div class="kicker">CONSTRUITS</div><div class="big">${esc(j.built)}</div>
+    <p class="p">${esc(j.lossText)}</p></div>
+    <button id="again" class="btn primary">SCANNER UN AUTRE AVION</button></div></section>`;
+  $('story').scrollTop = 0;
+  $('again').onclick = startFlyby;
 }
 
-let toastT;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1800); }
-
-/* ---------- animation ---------- */
-const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const tmpQ = new THREE.Quaternion();
-
-function tick() {
-  const now = performance.now(), el = (now - S.t0) / 1000;
-  if (stage && S.busy) {
-    const jet = stage.jet, u0 = posterU(jet.place.t), uI3 = posterU(0.72 * 2 / 7);
-    const { pose, outline } = stage;
-    if (S.step === 1) {                               // outline lights up and pulses
-      outline.material.opacity = clamp01(el / 0.4) * (0.75 + 0.25 * Math.sin(el * 9));
-      if (el > 1.4 && stage.model) go(2);
-    }
-    if (S.step === 2) {                               // jet lifts off in poster colours and loops
-      outline.material.opacity = Math.max(0, 1 - el / 0.6);
-      pose.visible = true;
-      if (!stage.detached) detach();
-      settle(ease(clamp01(el / 1.1)));
-      const lift = ease(clamp01(el / 0.8));
-      pose.position.z = 0.02 + 0.25 * lift;
-      pose.scale.setScalar(0.9 + 0.1 * lift);
-      const loop = REDUCE ? 0 : ease(clamp01((el - 0.6) / 4.2)) * 4;
-      pose.quaternion.copy(loopQuat(u0 + loop));
-      if (el > 5.4) go(3);
-    }
-    if (S.step === 3) {                               // quiz: keeps turning slowly, still in poster colour
-      pose.quaternion.copy(loopQuat(u0 + (REDUCE ? 0 : el * 0.25)));
-      pose.position.z = 0.27;
-    }
-    if (S.step === 4) { pose.quaternion.slerp(loopQuat(u0), 0.08); pose.position.z = 0.27 + 0.02 * Math.sin(el * 1.5); }
-    if (S.step === 5) {                               // turn to the 3rd-row pose
-      const k = ease(clamp01(el / 1.4));
-      pose.quaternion.copy(loopQuat(u0 + (uI3 - u0) * k));
-    }
-    if (S.step === 6) {                               // barrel roll on a small spiral
-      const p = REDUCE ? 0 : (el % 2.6) / 2.6, a = p * Math.PI * 2;
-      tmpQ.copy(loopQuat(1)).multiply(rollQ(p * 360));
-      pose.quaternion.copy(tmpQ);
-      pose.position.set(0.18 * Math.sin(a), 0.12 * (1 - Math.cos(a)), 0.27 + 0.08 * Math.sin(a));
-    }
-    if (S.step === 7) { pose.position.set(0, 0, 0.27); pose.quaternion.copy(loopQuat(1 + 0.15 * Math.sin(el * 0.8))); }
-    if (S.step === 8) flybyTick(el);
+// pose from the scroll position: static on each slide, rotation between them,
+// and a barrel roll as the transition from performance to combat
+function storyPose() {
+  const p = Math.min(2, Math.max(0, $('story').scrollTop / innerHeight));
+  const seg = Math.min(1, Math.floor(p)), f = ease(p - seg);
+  const q = SLIDE_Q[seg].clone().slerp(SLIDE_Q[seg + 1], f);
+  const off = new THREE.Vector3();
+  if (seg === 1 && f > 0 && f < 1 && !REDUCE) {
+    q.multiply(rollQ(360 * f));
+    const a = f * Math.PI * 2;
+    off.set(0.45 * Math.sin(a), 0.3 * (1 - Math.cos(a)), 0.5 * Math.sin(a));
   }
-  renderer.render(scene, camera);
+  return { q, off };
 }
 
-/* ---------- closing: the jet comes from bottom-right, skims over the camera with a half roll, and blasts off ---------- */
+/* ---------- closing: comes from bottom-right off screen, skims over the camera with a half roll, then blasts off ---------- */
 const SCR = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(35));
-// MindAR's camera works in pixels (an anchor's unit is the target width, ~500 px), hence U
-const U = 600;
-const P0 = new THREE.Vector3(1.4, -2.6, -5.5).multiplyScalar(U), P1 = new THREE.Vector3(0.25, 0.1, -1.7).multiplyScalar(U), P2 = new THREE.Vector3(-1.2, 3.2, 0.6).multiplyScalar(U);
 function startFlyby() {
-  // move the jet into camera space
-  if (!stage.model) { endFlyby(); return; }
-  camera.add(stage.root);
-  stage.root.matrixAutoUpdate = true; stage.root.position.set(0, 0, 0); stage.root.quaternion.identity(); stage.root.scale.setScalar(1);
-  stage.outline.visible = false;
-  stage.scaled.scale.setScalar(1.6 * U / Math.max(stage.jet.orient.L, stage.jet.orient.span));
-  stage.pose.scale.setScalar(1);
-  stage.burner.material.opacity = 0;
+  S.mode = 'flyby'; S.t0 = performance.now();
+  $('story').hidden = true; realColours(true);
 }
 function flybyTick(el) {
-  const T = 2.4, k = clamp01((el - 0.2) / T), e = k * k * (1.6 - 0.6 * k); // speeds up as it goes
+  const T = 2.3, k = clamp01((el - 0.15) / T), e = k * k * (1.6 - 0.6 * k);   // keeps accelerating
+  const z = vCam.position.z;
+  const P0 = new THREE.Vector3(2.6, -4.2, -6), P1 = new THREE.Vector3(0.35, 0.25, z * 0.55), P2 = new THREE.Vector3(-2.2, 4.5, z + 3);
   const a = P0.clone().lerp(P1, e), b = P1.clone().lerp(P2, e);
-  stage.pose.position.copy(a.lerp(b, e));
-  const half = ease(clamp01((e - 0.25) / 0.6)) * 180;  // half barrel roll near the camera
-  stage.pose.quaternion.copy(SCR).multiply(KQ[0]).multiply(rollQ(half));
-  stage.burner.material.opacity = clamp01(e * 3) * (0.8 + 0.2 * Math.sin(el * 60));
+  pivot.position.copy(a.lerp(b, e));
+  pivot.quaternion.copy(SCR).multiply(KQ[0]).multiply(rollQ(ease(clamp01((e - 0.25) / 0.6)) * 180));
+  V.burner.material.opacity = clamp01(e * 3) * (0.8 + 0.2 * Math.sin(el * 60));
   if (el > T + 0.4) endFlyby();
 }
 function endFlyby() {
-  if (stage) stage.root.removeFromParent();
-  stage = null; S.busy = false; S.idx = -1; S.step = 0;
-  $('chip').hidden = true; $('scanUI').hidden = false; hideSheet();
+  V.burner.material.opacity = 0; pivot.visible = false; pivot.clear(); V = null;
+  $('view').hidden = true;
+  setScanning(true); S.mode = 'scan';
   toast('À toi : vise le suivant !');
+}
+
+/* ---------- main loop ---------- */
+function tick() {
+  const now = performance.now(), el = (now - S.t0) / 1000;
+  if (S.mode === 'scan') {
+    if (S.cand >= 0) {
+      const k = clamp01(el / DWELL);
+      outlines[S.cand].material.uniforms.p.value = ease(k);
+      if (k >= 1) select(S.cand);
+    }
+    arRenderer.render(arScene, arCamera);
+    return;
+  }
+  if (S.mode === 'quiz' || S.mode === 'idle') return;
+
+  const home = pivot.userData.home;
+  if (S.mode === 'intro' && V) {
+    const u0 = posterU(V.jet.place.t);
+    const lift = ease(clamp01(el / 0.5));
+    pivot.scale.setScalar(0.92 + 0.08 * lift);
+    pivot.position.copy(home);
+    if (el < 4.3) pivot.quaternion.copy(loopQuat(u0 + (REDUCE ? 0 : ease(clamp01((el - 0.4) / 3.8)) * 4)));
+    else { realColours(true); pivot.quaternion.copy(loopQuat(u0).slerp(SLIDE_Q[0], ease(clamp01((el - 4.3) / 1.0)))); }
+    if (el > 5.4) { buildStory(V.jet); $('story').hidden = false; S.mode = 'story'; }
+  }
+  if (S.mode === 'story' && V) {
+    const { q, off } = storyPose();
+    pivot.quaternion.copy(q); pivot.position.copy(home).add(off); pivot.scale.setScalar(1);
+  }
+  if (S.mode === 'flyby' && V) flybyTick(el);
+  vRenderer.render(vScene, vCam);
 }
 
 /* ---------- start ---------- */
@@ -333,7 +311,7 @@ $('start').onclick = async () => {
   $('start').disabled = true; $('introMsg').textContent = 'Chargement…';
   try {
     await startAR();
-    $('intro').hidden = true; $('scanUI').hidden = false;
+    $('intro').hidden = true; setScanning(true);
   } catch (e) {
     $('start').disabled = false;
     $('introMsg').textContent = 'Impossible d’ouvrir la caméra. Autorise-la dans le navigateur, puis réessaie.';
