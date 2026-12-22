@@ -12,7 +12,7 @@
 <style>
   :root {
     --bg: #111214; --panel: #18191C; --card: rgba(24,25,28,0.92); --line: #2C2E33;
-    --land: #1E2024; --fine: #26282D; --fine2: #3C3F46; --admin: #33363D; --borders: #6B6E78;
+    --land: #1E2024; --fine: #30333A; --fine2: #3C3F46; --admin: #33363D; --borders: #6B6E78;
     --rivers: #2C3846; --lakes: #15191F; --text: #F4F4F2; --muted: #9EA0A7; --soft: #D8D8D3;
     --trail: #EDEDEA; --recent: #FF7A1A; --hl: #B34A00;
   }
@@ -144,7 +144,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   const RAMP = ['#3B2A20', '#52321D', '#6C3A1A', '#8A4317', '#AD4D12', '#D2590C', '#F26E14', '#FF9A4D'];
   const C = { trail: '#EDEDEA', recent: '#FF7A1A', bg: '#111214', text: '#F4F4F2', muted: '#9EA0A7', land: '#1E2024',
-    fine: '#26282D', fine2: '#3C3F46', admin: '#33363D', borders: '#6B6E78', rivers: '#2C3846', lakes: '#15191F' };
+    fine: '#30333A', fine2: '#3C3F46', admin: '#33363D', borders: '#6B6E78', rivers: '#2C3846', lakes: '#15191F' };
   const REG = [['eu', 'EU-27'], ['fr', 'France'], ['ch', 'Switzerland']];
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -186,7 +186,7 @@
     G.dOutline = el('path', { d: R.density.outline, fill: C.land, stroke: C.borders, 'stroke-width': 0.8, 'vector-effect': 'non-scaling-stroke' }, dens);
     G.dLines = RAMP.map((col, i) => el('path', { fill: col, 'fill-opacity': 0.09, stroke: col, 'stroke-width': 0.7 + i * 0.12, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }, dens));
     G.dHead = el('circle', { stroke: C.text, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }, dens);
-    G.dSnap = null;
+    G.dSnap = null; G.ci = -1;
     // population
     G.pFull = el('path', { fill: 'none', stroke: C.fine2, 'stroke-width': 2 }, pop);
     G.pPast = el('path', { fill: 'none', stroke: C.trail, 'stroke-width': 2.5 }, pop);
